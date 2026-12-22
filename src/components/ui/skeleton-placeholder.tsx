@@ -121,3 +121,56 @@ export const SkeletonCard: FC<{ gap?: number }> = ({ gap = 12 }) => (
     <SkeletonPlaceholder height={48} marginBottom={0} variant="input" />
   </View>
 );
+
+/**
+ * A detail screen while its record loads. A record that hasn't arrived looks
+ * the same as a missing one, so show this instead of a "not found" that flashes.
+ */
+export const SkeletonDetail: FC<{ media?: boolean; lines?: number }> = ({
+  media = true,
+  lines = 3,
+}) => (
+  <View className="gap-4">
+    <View className="flex-row items-center gap-3">
+      <SkeletonPlaceholder
+        variant="circle"
+        height={40}
+        width={40}
+        marginBottom={0}
+      />
+      <View className="flex-1">
+        <SkeletonPlaceholder height={14} width="45%" marginBottom={6} />
+        <SkeletonPlaceholder height={12} width="25%" marginBottom={0} />
+      </View>
+    </View>
+    {media ? (
+      <SkeletonPlaceholder height={280} borderRadius={16} marginBottom={0} />
+    ) : null}
+    <SkeletonTextBlock lines={lines} />
+  </View>
+);
+
+/** A list while its first page loads, so its empty state doesn't show too early. */
+export const SkeletonList: FC<{ rows?: number; media?: boolean }> = ({
+  rows = 4,
+  media = true,
+}) => (
+  <View className="gap-3">
+    {Array.from({ length: rows }).map((_, index) => (
+      <View key={index} className="flex-row items-center gap-3">
+        {media ? (
+          <SkeletonPlaceholder
+            height={56}
+            width={56}
+            borderRadius={12}
+            marginBottom={0}
+          />
+        ) : null}
+        <View className="flex-1">
+          <SkeletonPlaceholder height={14} width="60%" marginBottom={6} />
+          <SkeletonPlaceholder height={12} width="35%" marginBottom={0} />
+        </View>
+      </View>
+    ))}
+  </View>
+);

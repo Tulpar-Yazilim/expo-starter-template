@@ -7,10 +7,15 @@ import {
   LoginForm,
   type LoginFormProps,
 } from '@/features/auth/components/login-form';
+import { errorDescription, translate } from '@/lib';
 
 export default function Login() {
   const { mutate: login, isPending } = useLogin({
-    onError: (error) => showMessage({ message: error.message, type: 'danger' }),
+    onError: (error) =>
+      showMessage({
+        message: errorDescription(error) ?? translate('common.errorOccurred'),
+        type: 'danger',
+      }),
   });
 
   const onSubmit: LoginFormProps['onSubmit'] = (data) => {

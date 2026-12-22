@@ -34,42 +34,58 @@ export const Image = ({
   placeholder = 'L6PZfSi_.AyE_3t7t7R**0o#DgR4',
   source,
   canFullScreen = false,
-  images = [],
+  images,
   ...props
 }: ImgProps) => {
   const { open } = useImageViewer();
 
-  // Memoize image array to prevent unnecessary re-renders
+  const resolved = resolveSource(source);
+  const uri =
+    resolved && typeof resolved === 'object' && 'uri' in resolved
+      ? resolved.uri
+      : undefined;
+
+  // Without a gallery, the image itself opens
   const openableImages = useMemo(
-    () => images?.map((img) => ({ uri: img! })),
-    [images],
+    () => (images ?? [uri]).flatMap((image) => (image ? [{ uri: image }] : [])),
+    [images, uri],
   );
 
   const handleOpen = useCallback(() => {
-    if (!openableImages?.length) {
+    if (!openableImages.length) {
       return;
     }
     open(openableImages, 0);
-  }, [images, open]);
+  }, [openableImages, open]);
 
-  const tapGesture = Gesture.Tap()
-    .enabled(canFullScreen)
-    .onEnd(() => {
-      runOnJS(handleOpen)();
-    });
+  const tapGesture = useMemo(
+    () =>
+      Gesture.Tap().onEnd(() => {
+        runOnJS(handleOpen)();
+      }),
+    [handleOpen],
+  );
 
-  return (
-    <GestureDetector gesture={tapGesture}>
-      <NImage
-        className={className}
-        placeholder={placeholder}
-        style={style}
-        source={resolveSource(source)}
-        contentFit="contain"
-        contentPosition="center"
-        {...props}
-      />
-    </GestureDetector>
+  const image = (
+    <NImage
+      className={className}
+      placeholder={placeholder}
+      placeholderContentFit="cover"
+      transition={250}
+      style={style}
+      source={resolved}
+      contentFit="contain"
+      contentPosition="center"
+      // A recycled list cell clears instead of showing the previous image
+      recyclingKey={uri}
+      {...props}
+    />
+  );
+
+  return canFullScreen ? (
+    <GestureDetector gesture={tapGesture}>{image}</GestureDetector>
+  ) : (
+    image
   );
 };
 

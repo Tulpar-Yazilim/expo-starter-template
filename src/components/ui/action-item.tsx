@@ -36,6 +36,9 @@ export const ActionItem = ({
     <Pressable
       onPress={onPress}
       disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled }}
       className={`flex-row items-center gap-3 rounded-lg border border-neutral-200 px-4 py-3 dark:border-neutral-700 ${
         disabled ? 'opacity-50' : ''
       }`}

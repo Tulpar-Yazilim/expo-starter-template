@@ -1,4 +1,10 @@
-import React, { forwardRef, useCallback, useMemo, useState } from 'react';
+import React, {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import {
   type Control,
   type FieldValues,
@@ -17,6 +23,7 @@ import {
   type TextStyle,
 } from 'react-native';
 import {
+  AccessibilityInfo,
   I18nManager,
   Platform,
   StyleSheet,
@@ -36,6 +43,8 @@ import {
   MASKS,
   type MaskType,
 } from './utils';
+
+const LINE_HEIGHT = 20;
 
 const inputTv = tv({
   slots: {
@@ -62,6 +71,11 @@ const inputTv = tv({
     disabled: {
       true: {
         inputWrapper: 'bg-neutral-200',
+      },
+    },
+    multiline: {
+      true: {
+        inputWrapper: 'items-start',
       },
     },
   },
@@ -108,8 +122,10 @@ export interface NInputProps extends TextInputProps {
     name: IconNameForLibrary<IconLibrary>;
     size?: number;
     color?: string;
-    onPress?: () => void;
-  };
+  } & ( // A pressable icon has no text, so it needs a spoken name
+    | { onPress: () => void; accessibilityLabel: string }
+    | { onPress?: undefined; accessibilityLabel?: never }
+  );
   // Autocomplete
   autocompleteOptions?: Array<AutocompleteOption>;
   onAutocompleteSelect?: (option: AutocompleteOption) => void;
@@ -155,12 +171,23 @@ export const Input = forwardRef<InputRef, NInputProps>((props, ref) => {
     filterAutocompleteOptions,
     showAutocompleteOnFocus = false,
     maxAutocompleteResults = 5,
+    multiline = false,
+    numberOfLines = multiline ? 4 : 1,
+    style,
     ...inputProps
   } = props;
 
   const [showPassword, setShowPassword] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
   const [showAutocomplete, setShowAutocomplete] = useState(false);
+
+  // iOS has no live regions, so a new error is announced; Android reads the
+  // live region below.
+  useEffect(() => {
+    if (error && Platform.OS === 'ios') {
+      AccessibilityInfo.announceForAccessibility(error);
+    }
+  }, [error]);
 
   const handleBlur = useCallback(
     (ev: BlurEvent) => {
@@ -270,8 +297,9 @@ export const Input = forwardRef<InputRef, NInputProps>((props, ref) => {
         error: Boolean(error),
         focused: isFocused,
         disabled: Boolean(props.disabled),
+        multiline,
       }),
-    [error, isFocused, props.disabled],
+    [error, isFocused, props.disabled, multiline],
   );
 
   const translatedPlaceholder = useMemo(
@@ -288,22 +316,23 @@ export const Input = forwardRef<InputRef, NInputProps>((props, ref) => {
       StyleSheet.flatten([
         { writingDirection: I18nManager.isRTL ? 'rtl' : 'ltr' },
         { textAlign: I18nManager.isRTL ? 'right' : 'left' },
-        { minHeight: 20, flex: 1 },
+        { minHeight: numberOfLines * LINE_HEIGHT, flex: 1 },
+        multiline && { textAlignVertical: 'top' as const },
         Platform.OS === 'android' && {
           padding: 0,
           includeFontPadding: false,
-          textAlignVertical: 'center',
+          textAlignVertical: multiline ? 'top' : 'center',
         },
-        inputProps.style,
+        style,
       ]),
-    [inputProps.style],
+    [style, multiline, numberOfLines],
   ) as StyleProp<TextStyle>;
 
   const showClearButton = clearable && value && value?.length > 0;
   const showCustomRightIcon = !isPasswordField && rightIcon && !showClearButton;
 
   return (
-    <View className={`${styles.container()} ${containerClassName}`}>
+    <View className={`${styles.container()} ${containerClassName ?? ''}`}>
       {label && (
         <Text
           testID={testID ? `${testID}-label` : undefined}
@@ -333,14 +362,17 @@ export const Input = forwardRef<InputRef, NInputProps>((props, ref) => {
           className={styles.input()}
           onBlur={handleBlur}
           onFocus={handleFocus}
+          accessibilityLabel={label ? translate(label) : translatedPlaceholder}
           {...inputProps}
+          accessibilityHint={error ?? inputProps.accessibilityHint}
+          multiline={multiline}
           value={value}
           onChangeText={handleChangeText}
           placeholder={translatedPlaceholder}
           secureTextEntry={secureTextEntry}
           style={inputStyle}
           maxFontSizeMultiplier={1}
-          numberOfLines={inputProps.numberOfLines ?? 1}
+          numberOfLines={numberOfLines}
           keyboardType={
             !!mask && mask !== 'email' ? 'numeric' : inputProps.keyboardType
           }
@@ -352,6 +384,8 @@ export const Input = forwardRef<InputRef, NInputProps>((props, ref) => {
           {showClearButton && (
             <Pressable
               onPress={handleClear}
+              accessibilityRole="button"
+              accessibilityLabel={translate('a11y.clear')}
               hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
             >
               <Icon
@@ -367,6 +401,9 @@ export const Input = forwardRef<InputRef, NInputProps>((props, ref) => {
           {showCustomRightIcon && (
             <Pressable
               onPress={rightIcon.onPress}
+              disabled={!rightIcon.onPress}
+              accessibilityRole={rightIcon.onPress ? 'button' : undefined}
+              accessibilityLabel={rightIcon.accessibilityLabel}
               hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
             >
               <Icon
@@ -382,6 +419,8 @@ export const Input = forwardRef<InputRef, NInputProps>((props, ref) => {
           {isPasswordField && (
             <Pressable
               onPress={togglePasswordVisibility}
+              accessibilityRole="button"
+              accessibilityLabel={translate('a11y.togglePassword')}
               hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
             >
               <Icon
@@ -423,6 +462,8 @@ export const Input = forwardRef<InputRef, NInputProps>((props, ref) => {
       {error && (
         <Text
           testID={testID ? `${testID}-error` : undefined}
+          accessibilityRole="alert"
+          accessibilityLiveRegion="polite"
           className="text-sm text-danger-400 dark:text-danger-600"
         >
           {error}

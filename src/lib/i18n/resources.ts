@@ -11,3 +11,9 @@ export const resources = {
 };
 
 export type Language = keyof typeof resources;
+
+/** Each language in its own words, for people who can't read the current one. */
+export const LANGUAGE_NAMES: Record<Language, string> = {
+  en: 'English',
+  tr: 'Türkçe',
+};

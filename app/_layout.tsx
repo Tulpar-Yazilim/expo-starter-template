@@ -18,7 +18,7 @@ import {
   useSetupReactQueryLifecycle,
 } from '@/lib';
 
-export { ErrorBoundary } from 'expo-router';
+export { ErrorBoundary } from '@/components/error-boundary';
 
 export const unstable_settings = {
   anchor: '(app)',

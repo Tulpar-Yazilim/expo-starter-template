@@ -18,6 +18,7 @@ type Response = {
   image: string;
   accessToken: string;
   refreshToken: string;
+  expireDate?: string;
 };
 
 const login = async (variables: Variables) => {
@@ -29,7 +30,11 @@ const login = async (variables: Variables) => {
     },
   });
   if (data && data.accessToken) {
-    signIn(data);
+    signIn({
+      accessToken: data.accessToken,
+      refreshToken: data.refreshToken,
+      expireDate: data.expireDate,
+    });
   }
   return data;
 };

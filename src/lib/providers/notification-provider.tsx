@@ -6,6 +6,7 @@ import {
   configureNotificationHandler,
   registerForPushNotifications,
 } from '@/lib/notifications';
+import { isAppRoute } from '@/lib/notifications/app-route';
 
 export function NotificationProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -25,13 +26,10 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     // Fires when the user taps a notification (foreground, background, or killed)
     responseListener.current =
       Notifications.addNotificationResponseReceivedListener((response) => {
-        const data = response.notification.request.content.data as Record<
-          string,
-          string
-        >;
+        const route = response.notification.request.content.data?.route;
 
-        if (data?.route) {
-          router.push(data.route as never);
+        if (isAppRoute(route)) {
+          router.push(route as never);
         }
       });
 

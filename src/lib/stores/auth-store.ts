@@ -10,8 +10,9 @@ import { createSelectors } from '../utils';
 
 interface TokenState {
   accessToken: string;
-  refreshToken: string;
-  expireDate: Date;
+  refreshToken?: string;
+  /** ISO date; leave it out when the API doesn't say when the token expires. */
+  expireDate?: string;
 }
 
 interface UserDto {
@@ -29,6 +30,8 @@ interface AuthState {
   token?: TokenState;
   user?: UserDto;
   hydrated: boolean;
+  /** Changes on every sign-out, so a late answer isn't taken for the next user's. */
+  session: number;
   signIn: (state: TokenState) => void;
   signOut: () => void;
 }
@@ -37,12 +40,13 @@ const _useAuth = create<AuthState>()(
   persist(
     (set) => ({
       hydrated: false,
+      session: 0,
 
       signIn: (state) => {
         set({ token: state });
       },
       signOut: () => {
-        set({ token: undefined });
+        set((state) => ({ token: undefined, session: state.session + 1 }));
       },
     }),
     {

@@ -1,4 +1,10 @@
 {
+  "a11y": {
+    "back": "Geri",
+    "clear": "Temizle",
+    "close": "Kapat",
+    "togglePassword": "Şifreyi göster veya gizle"
+  },
   "auth": {
     "signIn": {
       "buttons": {
@@ -14,8 +20,8 @@
       "signUp": "Zaten hesabınız var mı?",
       "title": "Giriş Yap",
       "validation": {
+        "emailInvalid": "Geçersiz e-posta formatı",
         "emailRequired": "E-posta gerekli",
-        "invalidEmail": "Geçersiz e-posta formatı",
         "passwordRequired": "Şifre gerekli",
         "usernameRequired": "Kullanıcı adı gerekli"
       }
@@ -73,6 +79,7 @@
     "january": "Ocak",
     "july": "Temmuz",
     "june": "Haziran",
+    "loadMore": "Daha fazla yükle",
     "loading": "Yükleniyor...",
     "loadingError": "İçerik yüklenirken bir hata oluştu",
     "loadingMessage": "Lütfen bekleyin...",
@@ -86,11 +93,13 @@
     "notFound": "Kayıt bulunamadı",
     "november": "Kasım",
     "october": "Ekim",
+    "openSettings": "Ayarları aç",
     "options": "Seçenekler",
     "other": "Diğer",
     "pending": "Beklemede",
     "print": "Yazdır",
     "reset": "Sıfırla",
+    "retry": "Tekrar dene",
     "save": "Kaydet",
     "search": "Ara...",
     "select": "{{name}} Seç",

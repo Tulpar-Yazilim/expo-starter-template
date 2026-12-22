@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { useColorScheme } from 'nativewind';
 import { ScrollView, useWindowDimensions } from 'react-native';
 
+import { LanguageSwitcher } from '@/components/language-switcher';
 import {
   Button,
   FocusAwareStatusBar,
@@ -91,12 +92,19 @@ export function OnboardingScreen() {
         </View>
       </ScrollView>
 
-      <SafeAreaView
-        edges={['bottom']}
-        className="bg-white px-4 pt-4 dark:bg-charcoal-900"
-      >
-        <Button label="onboarding.button_label" onPress={handleContinue} />
-      </SafeAreaView>
+      <View className="bg-white dark:bg-charcoal-900">
+        <SafeAreaView edges={['bottom']}>
+          <View className="flex-row items-center gap-3 px-4 pt-4">
+            <LanguageSwitcher />
+            <View className="flex-1">
+              <Button
+                label="onboarding.button_label"
+                onPress={handleContinue}
+              />
+            </View>
+          </View>
+        </SafeAreaView>
+      </View>
     </View>
   );
 }

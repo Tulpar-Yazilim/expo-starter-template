@@ -292,6 +292,8 @@ const Option = memo(
     return (
       <Pressable
         className="flex-row items-center border-b border-neutral-300 p-3 dark:border-neutral-700 dark:bg-neutral-800"
+        accessibilityRole="button"
+        accessibilityState={{ selected }}
         {...props}
       >
         <Text className="flex-1 dark:text-neutral-100">{label}</Text>
@@ -421,6 +423,11 @@ export const Select = ({
           className={`${styles.input()} ${className}`}
           disabled={disabled}
           onPress={() => modal.present()}
+          accessibilityRole="button"
+          accessibilityLabel={
+            label && textValue !== label ? `${label}, ${textValue}` : label
+          }
+          accessibilityState={{ disabled }}
           testID={`${testID}-trigger`}
         >
           <View className="flex-1">

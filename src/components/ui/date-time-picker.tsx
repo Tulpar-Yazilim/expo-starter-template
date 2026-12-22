@@ -203,6 +203,14 @@ export function DatePicker({
           className={styles.input()}
           onPress={openPicker}
           disabled={disabled}
+          accessibilityRole="button"
+          accessibilityLabel={[
+            label && translate(label),
+            value && dayjs(value).format(formattedDate),
+          ]
+            .filter(Boolean)
+            .join(', ')}
+          accessibilityState={{ disabled: Boolean(disabled) }}
         >
           <View className="flex-1">
             <Text className={styles.inputValue()} numberOfLines={1}>
