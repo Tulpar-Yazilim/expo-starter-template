@@ -25,6 +25,8 @@ type RefreshOutcome = 'renewed' | 'rejected' | 'unavailable';
 export type RetriableConfig = InternalAxiosRequestConfig & {
   /** Set on the request sent again after a refresh, so it can't loop. */
   isRetry?: boolean;
+  /** The session the request was made in. */
+  session?: number;
 };
 
 // Its own client: a refused refresh must not trigger another refresh.
@@ -34,14 +36,15 @@ export const refreshClient = createAxiosInstance({
 });
 
 async function renew(): Promise<RefreshOutcome> {
-  const refreshToken = useAuth.getState().token?.refreshToken;
+  const { token, session } = useAuth.getState();
+  const refreshToken = token?.refreshToken;
   if (!refreshToken) {
     return 'rejected';
   }
   try {
     const response = await refreshClient.post(REFRESH_PATH, { refreshToken });
-    // Signed out, or in as someone else, in the meantime
-    if (useAuth.getState().token?.refreshToken !== refreshToken) {
+    // Signed out in the meantime
+    if (useAuth.getState().session !== session) {
       return 'unavailable';
     }
     const next = toCamelCase(response.data);

@@ -1,4 +1,4 @@
-import type { AxiosError, InternalAxiosRequestConfig } from 'axios';
+import { type AxiosError, CanceledError } from 'axios';
 
 import { useAppStore, useAuth } from '@/lib';
 
@@ -22,27 +22,29 @@ export default function interceptors() {
   client.interceptors.request.clear();
   client.interceptors.response.clear();
 
-  client.interceptors.request.use(
-    async (config: InternalAxiosRequestConfig) => {
-      await renewIfExpiring();
-      const token = useAuth.getState().token;
+  client.interceptors.request.use(async (config: RetriableConfig) => {
+    config.session ??= useAuth.getState().session;
+    await renewIfExpiring();
+    const { token, session } = useAuth.getState();
+    if (config.session !== session) {
+      throw new CanceledError('Signed out');
+    }
 
-      const { headers, data } = config;
+    const { headers, data } = config;
 
-      if (headers && headers[CONTENT_TYPE] !== MULTIPART_FORM_DATA && data) {
-        config.data = toSnakeCase(config.data);
-      }
+    if (headers && headers[CONTENT_TYPE] !== MULTIPART_FORM_DATA && data) {
+      config.data = toSnakeCase(config.data);
+    }
 
-      config.headers[ACCEPT_LANGUAGE] = useAppStore.getState().language;
+    config.headers[ACCEPT_LANGUAGE] = useAppStore.getState().language;
 
-      if (token) {
-        const { accessToken } = token;
-        config.headers[AUTHORIZATION_HEADER] = `Bearer ${accessToken}`;
-      }
+    if (token) {
+      const { accessToken } = token;
+      config.headers[AUTHORIZATION_HEADER] = `Bearer ${accessToken}`;
+    }
 
-      return config;
-    },
-  );
+    return config;
+  });
 
   client.interceptors.response.use(
     (response) => {
@@ -51,6 +53,11 @@ export default function interceptors() {
     },
     async (error: AxiosError) => {
       const request = error.config as RetriableConfig | undefined;
+
+      // An answer to a user who has signed out says nothing about the current one
+      if (request && request.session !== useAuth.getState().session) {
+        return Promise.reject(error);
+      }
 
       if (canRefresh(error.response?.status, request)) {
         const outcome = await refreshSession();

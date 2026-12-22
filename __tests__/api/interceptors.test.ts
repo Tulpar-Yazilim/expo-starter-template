@@ -89,6 +89,33 @@ describe('interceptors', () => {
     expect(token()).toBeUndefined();
   });
 
+  it('does not repeat a request, or sign out, for the next user', async () => {
+    const next = { accessToken: 'new', refreshToken: 'other' };
+    api.mockImplementation((config) => {
+      useAuth.getState().signOut();
+      useAuth.getState().signIn(next);
+      return answer(config, 401);
+    });
+
+    await expect(client.post('/a')).rejects.toThrow();
+    expect(api).toHaveBeenCalledTimes(1);
+    expect(refresh).not.toHaveBeenCalled();
+    expect(token()).toEqual(next);
+  });
+
+  it('does not repeat a request when the user changes during the refresh', async () => {
+    const next = { accessToken: 'new', refreshToken: 'other' };
+    refresh.mockImplementation((config) => {
+      useAuth.getState().signOut();
+      useAuth.getState().signIn(next);
+      return answer(config, 200, { access_token: 'stale' });
+    });
+
+    await expect(client.post('/a')).rejects.toThrow();
+    expect(api).toHaveBeenCalledTimes(1);
+    expect(token()).toEqual(next);
+  });
+
   it('renews a token about to expire before using it', async () => {
     useAuth.setState({
       token: { ...session, expireDate: new Date().toISOString() },
