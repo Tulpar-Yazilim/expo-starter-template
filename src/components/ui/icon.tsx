@@ -10,6 +10,7 @@ import { type SymbolViewProps, type SymbolWeight } from 'expo-symbols';
 import { type ComponentProps } from 'react';
 import {
   type ColorValue,
+  I18nManager,
   type OpaqueColorValue,
   type StyleProp,
   type TextStyle,
@@ -74,6 +75,9 @@ const SF_SYMBOLS_MAPPING = {
 
 type SFSymbolMappingName = keyof typeof SF_SYMBOLS_MAPPING;
 
+// Arrows that mean "back" or "forward" point the other way in RTL languages
+const DIRECTIONAL_ICON = /(chevron|arrow|caret)-(back|forward|left|right)/;
+
 // Icon component renderer
 const IconRenderer = ({
   type,
@@ -91,7 +95,14 @@ const IconRenderer = ({
   const commonProps = {
     size,
     color: color as string | OpaqueColorValue,
-    style,
+    style:
+      I18nManager.isRTL && DIRECTIONAL_ICON.test(name)
+        ? [style, { transform: [{ scaleX: -1 }] }]
+        : style,
+    // Icons are decorative: the control around them carries the spoken name
+    accessible: false,
+    accessibilityElementsHidden: true,
+    importantForAccessibility: 'no-hide-descendants' as const,
   };
 
   switch (type) {

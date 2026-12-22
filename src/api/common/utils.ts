@@ -49,38 +49,31 @@ export const getNextPageParam: GetPreviousPageParamFunction<
   PaginateQuery<unknown>
 > = (page) => getUrlParameters(page.next)?.offset ?? null;
 
-type GenericObject = { [key: string]: unknown };
+const isPlainObject = (value: unknown): value is Record<string, unknown> =>
+  Object.prototype.toString.call(value) === '[object Object]';
 
-function isGenericObject(value: unknown): value is GenericObject {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
+/** Renames the keys at every level; anything but objects and arrays is left as it is. */
+function mapKeys(value: unknown, rename: (key: string) => string): unknown {
+  if (Array.isArray(value)) {
+    return value.map((item) => mapKeys(item, rename));
+  }
+  if (!isPlainObject(value)) {
+    return value;
+  }
+  return Object.fromEntries(
+    Object.entries(value).map(([key, item]) => [
+      rename(key),
+      mapKeys(item, rename),
+    ]),
+  );
 }
 
-export const toCamelCase = (obj: GenericObject): GenericObject => {
-  const newObj: GenericObject = {};
-  for (const key in obj) {
-    if (Object.hasOwn(obj, key)) {
-      const newKey = key.replace(/_([a-z])/g, (g) => g[1].toUpperCase());
-      const value = obj[key];
-      if (isGenericObject(value)) {
-        newObj[newKey] = toCamelCase(value);
-      } else {
-        newObj[newKey] = value;
-      }
-    }
-  }
-  return newObj;
-};
+export const toCamelCase = <T>(value: T): T =>
+  mapKeys(value, (key) =>
+    key.replace(/_([a-z])/g, (match) => match[1].toUpperCase()),
+  ) as T;
 
-const camelToSnake = (key: string): string =>
-  key.replace(/([a-z])([A-Z])/g, '$1_$2').toLowerCase();
-
-export const toSnakeCase = (obj: GenericObject): GenericObject => {
-  const newObj: GenericObject = {};
-
-  for (const [key, value] of Object.entries(obj)) {
-    const newKey = camelToSnake(key);
-    newObj[newKey] =
-      isGenericObject(value) && value !== null ? toSnakeCase(value) : value;
-  }
-  return newObj;
-};
+export const toSnakeCase = <T>(value: T): T =>
+  mapKeys(value, (key) =>
+    key.replace(/([a-z])([A-Z])/g, '$1_$2').toLowerCase(),
+  ) as T;

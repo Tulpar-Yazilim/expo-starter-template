@@ -90,6 +90,16 @@ src/
 - No `index.ts` barrels in features: import by full path (`@/features/auth/components/login-form`).
 - `app/` route files stay thin: they render a screen from a feature.
 
+### Shared building blocks
+
+Look here before writing a new one. The Style tab shows most of them.
+
+- `src/components`: `SubShell` (detail screen with back button, title and footer), `LoadError`, `LoadMore`, `ToggleRow`, `LanguageSwitcher`, `ErrorBoundary`
+- `src/components/ui`: `RichEmptyState`, `SkeletonDetail`, `SkeletonList`, `RowGroup`, `FilterChip`, `Tag`, `StepProgress`, `CircleBackButton`
+- `src/lib`: `useCursorPages` (spread its paging props into `LoadMore`), `usePullToRefresh`, `ensurePermission`, `errorDescription`, `hasErrorCode`
+
+While data loads show a skeleton, when loading fails show `LoadError`, and only then an empty state.
+
 ### State Management
 
 **Zustand** with MMKV persistence for global state:
@@ -102,6 +112,8 @@ Use `createSelectors` wrapper from `@/lib/utils` when defining stores — it gen
 ### Data Fetching
 
 Axios client in `src/api/common/client.ts` configured with `Env.API_URL`. React Query hooks live in the feature that uses them (`src/features/<feature>/api/`). Use `npx expo install` to add new dependencies so versions stay SDK-compatible.
+
+A 401 renews the session once and repeats the request (`src/api/common/token-refresh.ts`; adapt the refresh path there). Only a refused refresh token signs the user out.
 
 ### Styling
 
@@ -137,9 +149,19 @@ fix: | feat: | perf: | docs: | style: | refactor: | test: | chore:
 
 The pre-commit hook blocks direct commits to `main`/`master`, runs `tsc --noemit` and ESLint. The commit-msg hook validates format. Fix hook failures — do not bypass with `--no-verify`.
 
+The pre-push hook runs the tests.
+
+## Design and Planning
+
+The project enables the [superpowers](https://github.com/obra/superpowers) plugin for Claude Code in `.claude/settings.json`. For work bigger than a small fix:
+
+- Agree on the design first and commit it to `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`
+- Then write the plan to `docs/superpowers/plans/YYYY-MM-DD-<topic>.md`
+
 ## Testing Patterns
 
 - Test files: `component-name.test.tsx` under `__tests__/`, mirroring the source path (`__tests__/features/auth/login-form.test.tsx`)
 - Use `renderWithProviders` from `src/lib/test-utils.ts` instead of bare `render`
+- `__tests__/a11y.test.ts` fails for a touchable without text or an `accessibilityLabel`; `__tests__/translations.test.ts` fails for a translation key that doesn't exist
 - Skip tests for simple display-only components
 - Jest preset: `jest-expo`; test environment: `jsdom` for web-adjacent tests

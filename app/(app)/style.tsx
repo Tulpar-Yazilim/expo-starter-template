@@ -4,6 +4,7 @@ import { FocusAwareStatusBar, SafeAreaView, ScrollView } from '@/components/ui';
 import { Buttons } from '@/features/style-guide/components/buttons';
 import { Colors } from '@/features/style-guide/components/colors';
 import { Inputs } from '@/features/style-guide/components/inputs';
+import { Patterns } from '@/features/style-guide/components/patterns';
 import { Typography } from '@/features/style-guide/components/typography';
 
 export default function Style() {
@@ -16,6 +17,7 @@ export default function Style() {
           <Colors />
           <Buttons />
           <Inputs />
+          <Patterns />
         </SafeAreaView>
       </ScrollView>
     </>

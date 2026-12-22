@@ -12,7 +12,9 @@ describe('Cover component', () => {
   });
 
   it('should accept custom props', async () => {
-    await render(<Cover testID="cover-svg" width={SVG_WIDTH} height={SVG_HEIGHT} />);
+    await render(
+      <Cover testID="cover-svg" width={SVG_WIDTH} height={SVG_HEIGHT} />,
+    );
     const svgElement = screen.getByTestId('cover-svg');
     expect(svgElement).toBeTruthy();
     expect(svgElement.props.width).toBe(SVG_WIDTH);

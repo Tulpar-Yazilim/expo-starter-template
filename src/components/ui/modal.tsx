@@ -84,6 +84,8 @@ export const Modal = forwardRef(
       snapPoints: _snapPoints = ['60%'],
       title,
       detached = false,
+      // The height follows the content instead of the snap points
+      enableDynamicSizing = false,
       children,
       ...props
     }: ModalProps,
@@ -124,28 +126,39 @@ export const Modal = forwardRef(
       [],
     );
 
+    // Dynamic sizing measures only the handle and the content, so a sheet that
+    // uses it carries the header in its handle.
     const renderHandleComponent = useCallback(
       () => (
-        <View className="mt-2 h-1 w-12 self-center rounded-lg bg-gray-400 dark:bg-gray-700" />
+        <View>
+          <View className="mt-2 h-1 w-12 self-center rounded-lg bg-gray-400 dark:bg-gray-700" />
+          {enableDynamicSizing ? (
+            <ModalHeader title={title} dismiss={modal.dismiss} />
+          ) : null}
+        </View>
       ),
-      [],
+      [enableDynamicSizing, title, modal.dismiss],
     );
 
     return (
       <BottomSheetModal
         stackBehavior="push"
+        // Otherwise iOS reads the sheet as one element and hides what's in it
+        accessible={false}
         {...props}
         {...detachedProps}
         ref={modal.ref}
         index={0}
-        snapPoints={snapPoints}
+        snapPoints={enableDynamicSizing ? undefined : snapPoints}
         backdropComponent={props.backdropComponent ?? renderBackdrop}
-        enableDynamicSizing={false}
+        enableDynamicSizing={enableDynamicSizing}
         handleComponent={renderHandleComponent}
         backgroundStyle={backgroundStyle}
         animationConfigs={animationConfigs}
       >
-        <ModalHeader title={title} dismiss={modal.dismiss} />
+        {enableDynamicSizing ? null : (
+          <ModalHeader title={title} dismiss={modal.dismiss} />
+        )}
         {children}
       </BottomSheetModal>
     );
@@ -203,9 +216,8 @@ const CloseButton = ({ close }: { close: () => void }) => (
     onPress={close}
     className="size-6 items-center justify-center"
     hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
-    accessibilityLabel="close modal"
+    accessibilityLabel={translate('a11y.close')}
     accessibilityRole="button"
-    accessibilityHint="closes the modal"
   >
     <Svg
       className="fill-neutral-400 dark:fill-white"

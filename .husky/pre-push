@@ -1,0 +1,5 @@
+#!/bin/sh
+. "$(dirname "$0")/common.sh"
+
+# pre-commit already ran the type check and the linter
+pnpm test

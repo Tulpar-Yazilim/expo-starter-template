@@ -16,8 +16,8 @@ const button = tv({
     container: 'my-2 flex flex-row items-center justify-center rounded-md px-4',
     label: 'font-inter text-base font-semibold',
     indicator: 'h-6 text-white',
-    icon: 'mr-2',
-    rightIcon: 'ml-2',
+    icon: 'me-2',
+    rightIcon: 'ms-2',
   },
 
   variants: {
@@ -244,7 +244,7 @@ export const Button = forwardRef<ViewInstance, Props>(
               name={leftIcon.name}
               size={leftIcon.size ?? iconSize}
               color={iconColor}
-              style={{ marginRight: 4 }}
+              style={{ marginEnd: 4 }}
             />
           )}
           {text && (
@@ -261,7 +261,7 @@ export const Button = forwardRef<ViewInstance, Props>(
               name={rightIconProp.name}
               size={rightIconProp.size ?? iconSize}
               color={iconColor}
-              style={{ marginLeft: 4 }}
+              style={{ marginStart: 4 }}
             />
           )}
         </>
@@ -271,6 +271,8 @@ export const Button = forwardRef<ViewInstance, Props>(
     return (
       <Pressable
         disabled={disabled || loading}
+        accessibilityRole="button"
+        accessibilityState={{ disabled: disabled || loading, busy: loading }}
         className={styles.container({ className })}
         {...props}
         ref={ref}

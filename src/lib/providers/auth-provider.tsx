@@ -27,17 +27,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   const [ready, setReady] = useState(false);
 
   const checkToken = useCallback(() => {
-    if (!token || !token.expireDate) {
+    const isExpired =
+      Boolean(token?.expireDate) && dayjs().isAfter(dayjs(token?.expireDate));
+
+    // An expired token with a refresh token is renewed by the first request
+    if (!token || (isExpired && !token.refreshToken)) {
       performSignOut();
-      setLoading(false);
-      setReady(true);
-      return;
-    }
-
-    const isExpired = dayjs().isAfter(dayjs(token.expireDate));
-
-    if (isExpired) {
-      performSignOut(); // Token expired, clear it
     }
 
     setLoading(false);

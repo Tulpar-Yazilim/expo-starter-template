@@ -5,6 +5,7 @@ import { useAuthProvider, useIsFirstTime } from '@/lib';
 
 jest.mock('../../global.css', () => ({}), { virtual: true });
 jest.mock('@/api/common/interceptors', () => jest.fn());
+jest.mock('@/components/error-boundary', () => ({ ErrorBoundary: () => null }));
 jest.mock('@/lib', () => ({
   loadSelectedTheme: jest.fn(),
   Providers: ({ children }: { children: React.ReactNode }) => children,

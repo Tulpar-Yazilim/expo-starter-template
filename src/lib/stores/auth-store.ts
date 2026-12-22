@@ -10,8 +10,9 @@ import { createSelectors } from '../utils';
 
 interface TokenState {
   accessToken: string;
-  refreshToken: string;
-  expireDate: Date;
+  refreshToken?: string;
+  /** ISO date; leave it out when the API doesn't say when the token expires. */
+  expireDate?: string;
 }
 
 interface UserDto {

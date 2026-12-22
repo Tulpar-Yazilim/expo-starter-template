@@ -64,6 +64,8 @@ export const InfoRow = ({ label, value, action, onPress }: InfoRowProps) => {
     return (
       <Pressable
         onPress={handler}
+        accessibilityRole="link"
+        accessibilityLabel={`${label}, ${value}`}
         android_ripple={{ color: 'rgba(0,0,0,0.05)' }}
       >
         {content}
