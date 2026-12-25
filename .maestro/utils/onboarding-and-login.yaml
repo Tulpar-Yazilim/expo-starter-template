@@ -4,9 +4,9 @@ tags:
 ---
 - runFlow:
     when:
-      visible: "Obytes Starter"
+      visible: 'React Native Template'
     file: onboarding.yaml
 - runFlow:
     when:
-      visible: Sign In
+      visible: 'Sign In'
     file: login.yaml

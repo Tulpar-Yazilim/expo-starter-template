@@ -1,22 +1,21 @@
 appId: ${APP_ID}
 env:
-  Name: "User"
-  EMAIL: "user@test.com"
-  PASSWORD: "password"
+  # The demo user of the demo API
+  USERNAME: 'emilys'
+  PASSWORD: 'emilyspass'
 tags:
   - util
 ---
 - tapOn:
-    id: "name"
-- inputText: ${Name}
+    id: 'username-input'
+- inputText: ${USERNAME}
+- runFlow: hide-keyboard.yaml
 - tapOn:
-    id: "email-input"
-- inputText: ${EMAIL}
-- runFlow: ../utils/hide-keyboard.yaml
-- tapOn:
-    id: "password-input"
+    id: 'password-input'
 - inputText: ${PASSWORD}
-- runFlow: ../utils/hide-keyboard.yaml
+- runFlow: hide-keyboard.yaml
 - tapOn:
-    id: "login-button"
-- assertVisible: "Typography"
+    id: 'login-button'
+- extendedWaitUntil:
+    visible: 'Feed'
+    timeout: 15000

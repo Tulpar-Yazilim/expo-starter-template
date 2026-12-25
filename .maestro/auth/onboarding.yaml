@@ -1,8 +1,5 @@
 appId: ${APP_ID}
 ---
-- clearState
-- launchApp
-- assertVisible: "Obytes Starter"
-- assertVisible: "Let's Get Started "
-- tapOn: "Let's Get Started "
-- assertVisible: "Sign In"
+- launchApp:
+    clearState: true
+- runFlow: ../utils/onboarding.yaml
