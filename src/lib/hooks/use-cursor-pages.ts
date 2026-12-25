@@ -26,7 +26,8 @@ export function useCursorPages<T>(
 
   return {
     items: query.data?.pages.flatMap((page) => page.items) ?? [],
-    isLoading: query.isLoading,
+    // Not isLoading, which is false while a first load waits for a connection
+    isLoading: query.isPending,
     isError: query.isError,
     refetch: query.refetch,
     hasMore: query.hasNextPage,

@@ -92,6 +92,7 @@
     "notFound": "Record not found",
     "november": "November",
     "october": "October",
+    "offline": "No internet connection",
     "openSettings": "Open settings",
     "options": "Options",
     "other": "Other",
@@ -129,6 +130,22 @@
     "view": "View",
     "view_all": "View All",
     "yes": "Yes"
+  },
+  "feed": {
+    "addPost": {
+      "bodyField": "Text",
+      "bodyRequired": "Text is required",
+      "submit": "Share",
+      "success": "Your post has been shared.",
+      "title": "Add Post",
+      "titleField": "Title",
+      "titleRequired": "Title is required"
+    },
+    "empty": {
+      "message": "Be the first to share something.",
+      "title": "No posts yet"
+    },
+    "post": "Post"
   },
   "forgotPassword": {
     "buttonLabel": "Send Reset Instructions",

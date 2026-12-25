@@ -13,7 +13,8 @@ export const noStore: Record<string, string> =
 export const client = createAxiosInstance({
   baseURL: Env.API_URL,
   headers: noStore,
-  timeout: 10 * 60 * 1000, // 10 minutes × 60 seconds × 1000 ms = 600.000 ms
+  // Give a large upload its own, longer timeout
+  timeout: 30_000,
 });
 
 export const clientInstance = async <T>(
