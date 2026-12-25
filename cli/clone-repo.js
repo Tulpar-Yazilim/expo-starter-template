@@ -28,6 +28,7 @@ const cloneLatestTemplateRelease = async (projectName) => {
     success: 'Template extracted successfully',
     error: 'Failed to download and extract template',
   });
+  return latest_release;
 };
 
 module.exports = {

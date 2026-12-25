@@ -12,18 +12,16 @@
         "signUp": "Kayıt Ol"
       },
       "fields": {
-        "email": "E-posta",
-        "password": "Şifre"
+        "password": "Şifre",
+        "username": "E-posta veya kullanıcı adı"
       },
       "forgotPasswordButton": "Şifremi Unuttum",
       "newAccount": "Hesabınız yok mu?",
       "signUp": "Zaten hesabınız var mı?",
       "title": "Giriş Yap",
       "validation": {
-        "emailInvalid": "Geçersiz e-posta formatı",
-        "emailRequired": "E-posta gerekli",
         "passwordRequired": "Şifre gerekli",
-        "usernameRequired": "Kullanıcı adı gerekli"
+        "usernameRequired": "E-posta veya kullanıcı adı gerekli"
       }
     },
     "signUp": {

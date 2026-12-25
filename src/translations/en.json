@@ -12,18 +12,16 @@
         "signUp": "Sign Up"
       },
       "fields": {
-        "email": "Email",
-        "password": "Password"
+        "password": "Password",
+        "username": "Email or username"
       },
       "forgotPasswordButton": "Forgot Password",
       "newAccount": "Doesn't have an account?",
       "signUp": "Already have an account?",
       "title": "Sign In",
       "validation": {
-        "emailInvalid": "Invalid email format",
-        "emailRequired": "Email is required",
         "passwordRequired": "Password is required",
-        "usernameRequired": "Username is required"
+        "usernameRequired": "Email or username is required"
       }
     },
     "signUp": {

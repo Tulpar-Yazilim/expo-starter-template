@@ -13,8 +13,19 @@ web-build/
 # macOS
 .DS_Store
 
-# Android signing
+# Environment files: only the sample and the development defaults are shared
+.env*
+!.env.sample
+!.env.development
+
+# Signing keys and credentials
+credentials.json
 keystore.properties
+*.jks
+*.keystore
+*.p8
+*.p12
+*.key
 
 # Fastlane
 Gemfile.lock

@@ -37,8 +37,8 @@ const createApp = async () => {
     process.exit(1);
   }
 
-  await cloneLatestTemplateRelease(projectName);
-  await setupProject(projectName);
+  const release = await cloneLatestTemplateRelease(projectName);
+  await setupProject(projectName, release);
   await installDependencies(projectName);
   showMoreDetails(projectName);
 };

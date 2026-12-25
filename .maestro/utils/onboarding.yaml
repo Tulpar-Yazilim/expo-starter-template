@@ -2,7 +2,8 @@ appId: ${APP_ID}
 tags:
   - util
 ---
-- assertVisible: 'Obytes Starter'
-- assertVisible: "Let's Get Started "
-- tapOn: "Let's Get Started "
+- extendedWaitUntil:
+    visible: 'React Native Template'
+    timeout: 30000
+- tapOn: "Let's Get Started"
 - assertVisible: 'Sign In'

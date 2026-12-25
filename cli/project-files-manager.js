@@ -86,6 +86,13 @@ class ProjectFilesManager {
       let content = fs.readFileSync(absolutePath, 'utf-8');
 
       replacements.forEach(({ searchValue, replaceValue }) => {
+        const found =
+          typeof searchValue === 'string'
+            ? content.includes(searchValue)
+            : content.search(searchValue) !== -1;
+        if (!found) {
+          consola.warn(`Nothing to replace for ${searchValue} in ${fileName}`);
+        }
         content = content.replace(searchValue, replaceValue);
       });
 

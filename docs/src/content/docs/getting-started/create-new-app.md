@@ -33,7 +33,7 @@ Start your project using `create-tp-expo-starter` command:
 npx create-tp-expo-starter@latest MyApp
 ```
 
-The command will create an expo app named `MyApp` and install all the dependencies added by the starter.
+The command will create an expo app named `MyApp` and install all the dependencies added by the starter. The bundle ID and the Android package are made from the letters and digits of the name (`com.myapp`); change them in `env.js` if you need another one, then follow "Before the first build" in the project's README.
 
 :::note
 Because we're using the Expo custom dev client to support native dependencies with the starter, The Expo Go app is not an option to consider here. Instead, you need to create the app and install it on your simulator or device to start using it.

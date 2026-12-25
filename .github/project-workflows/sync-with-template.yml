@@ -40,10 +40,15 @@ on:
 env:
   TEMPLATE_REPOSITORY: Tulpar-Yazilim/expo-starter-template
   DIFF_EXCLUDED_ROUTES: |
+    __tests__/cli
     cli
     docs
     ios
     android
+    LICENSE
+    README.md
+    .github/project-workflows
+    .github/workflows/deploy-cli.yml
     .github/workflows/deploy-docs.yml
     .github/workflows/new-template-version.yml
     .github/workflows/upstream-to-pr.yml
@@ -51,7 +56,28 @@ env:
     README-project.md
 
 jobs:
+  # New projects have no token yet: scheduled runs skip, manual ones fail
+  check-token:
+    runs-on: ubuntu-latest
+    permissions: {}
+    outputs:
+      exists: ${{ steps.check.outputs.exists }}
+    steps:
+      - name: Check if Personal Access Token exists
+        id: check
+        env:
+          PAT: ${{ secrets.UPDATE_FROM_TEMPLATE_PAT }}
+        run: |
+          if [ -n "$PAT" ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "::warning::UPDATE_FROM_TEMPLATE_PAT secret not found. Please create a fine-grained Personal Access Token following the instructions in the workflow file."
+          [ "$GITHUB_EVENT_NAME" = "schedule" ]
+
   sync:
+    needs: check-token
+    if: needs.check-token.outputs.exists == 'true'
     runs-on: ubuntu-latest
     permissions:
       actions: write
@@ -59,13 +85,6 @@ jobs:
       pull-requests: write
 
     steps:
-      - name: Check if Personal Access Token exists
-        env:
-          PAT: ${{ secrets.UPDATE_FROM_TEMPLATE_PAT }}
-        if: env.PAT == ''
-        run: |
-          echo "UPDATE_FROM_TEMPLATE_PAT secret not found. Please create a fine-grained Personal Access Token following the instructions in the workflow file."
-          exit 1
       - name: Checkout project repository
         uses: actions/checkout@v4
         with:
@@ -76,11 +95,18 @@ jobs:
         run: |
           echo "PROJECT_TEMPLATE_VERSION=v$(jq -r 'if has("rsMetadata") then .rsMetadata.templateVersion else .osMetadata.initVersion end' project/package.json | sed 's/^.*@//')" >> $GITHUB_ENV
       - name: Set template version to sync with
+        env:
+          INPUT_VERSION: ${{ inputs.template-version }}
         run: |
-          if [ -z "${{ inputs.template-version }}" ]; then
+          if [ -z "$INPUT_VERSION" ]; then
             TEMPLATE_UPDATE_VERSION=$(curl -s https://api.github.com/repos/${{ env.TEMPLATE_REPOSITORY }}/releases/latest | jq '.tag_name' | sed 's/\"//g')
           else
-            TEMPLATE_UPDATE_VERSION=${{ inputs.template-version }}
+            TEMPLATE_UPDATE_VERSION="$INPUT_VERSION"
+          fi
+          # Later steps interpolate this value into scripts
+          if ! [[ "$TEMPLATE_UPDATE_VERSION" =~ ^[0-9A-Za-z._-]+$ ]]; then
+            echo "❌ Invalid template version"
+            exit 1
           fi
           echo "TEMPLATE_UPDATE_VERSION=$TEMPLATE_UPDATE_VERSION" >> $GITHUB_ENV
       - name: Check if the project is up to date

@@ -10,8 +10,8 @@ import { translate } from '@/lib';
 
 const schema = object({
   username: string({
-    error: translate('auth.signIn.validation.emailRequired'),
-  }).email(translate('auth.signIn.validation.emailInvalid')),
+    error: translate('auth.signIn.validation.usernameRequired'),
+  }).min(1, translate('auth.signIn.validation.usernameRequired')),
   password: string({
     error: translate('auth.signIn.validation.passwordRequired'),
   }).min(1, translate('auth.signIn.validation.passwordRequired')),
@@ -43,12 +43,12 @@ export const LoginForm = ({
         </Text>
         <View>
           <ControlledInput
-            testID="email-input"
+            testID="username-input"
             autoCapitalize="none"
-            autoComplete="email"
+            autoComplete="username"
             control={control}
             name="username"
-            label={translate('auth.signIn.fields.email')}
+            label={translate('auth.signIn.fields.username')}
           />
           <ControlledInput
             testID="password-input"
