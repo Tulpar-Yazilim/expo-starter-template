@@ -15,7 +15,7 @@ Pass the device to every command below. Without it, the wrong one may answer.
 
 ## 2. Open the app
 
-- **It isn't installed, or a native package or `app.config.ts` changed:** `APP_ENV=development pnpm ios --device <id>`, or `pnpm android --device <name>`. The first build takes several minutes, so run it in the background.
+- **It isn't installed, or a native package or `app.config.ts` changed:** `APP_ENV=development pnpm ios --device <id>`, or `pnpm android --device <name>`. The first build takes several minutes and several GB of disk space: check `df -h` first and run it in the background.
 - **Only JavaScript changed:** `pnpm start:development`, then open the installed app.
 
 If port 8081 is taken, another project may be using it: add `--port 8082` instead of stopping it.
@@ -44,7 +44,7 @@ Then run the existing flow of that part from `.maestro/`, if there is one.
 
 ## 4. Look
 
-Open each screenshot and look at it; a passed flow says nothing about the layout. Check dark mode too when colors changed: `xcrun simctl ui <id> appearance dark`, or `adb -s <id> shell cmd uimode night yes`. Set it back afterwards.
+Maestro saves the screenshots in `~/.maestro/tests/<time>/<flow>/takeScreenshot/`. Open each one and look at it; a passed flow says nothing about the layout. Check dark mode too when colors changed: `xcrun simctl ui <id> appearance dark`, or `adb -s <id> shell cmd uimode night yes`. Set it back afterwards.
 
 ## 5. Report
 
