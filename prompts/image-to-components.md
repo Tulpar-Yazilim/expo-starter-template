@@ -29,7 +29,7 @@ Here is a example of how to write the component:
 ```tsx
 import * as React from 'react';
 
-import { Text, View, Image, SavaAreaView } from '@/components/ui';
+import { Text, View, Image, SafeAreaView } from '@/components/ui';
 
 // Props should be defined in the top of the component
 type TitleProps = {

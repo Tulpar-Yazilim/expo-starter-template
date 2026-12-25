@@ -56,11 +56,12 @@ Never import root `env.js` inside `src/`. Only `@env` / `@/lib/env` is safe in s
 
 ### Routing (`app/`)
 
-Expo Router file-based routing. The app has two route groups:
+Expo Router file-based routing:
 
-- **Public routes** (unauthenticated): `sign-in`, `sign-up`, `forgot-password`, `update-password`, `onboarding`
-- **`(app)/`** (authenticated group): `index` (feed), `settings`, `style`
-- **`feed/`**: `add-post`, `[id]` (detail)
+- **Before signing in:** `onboarding`, `sign-in`, `sign-up`, `forgot-password`
+- **`(app)/`**, the tabs, signed in: `index` (feed), `settings`, `style`
+- **Other screens, signed in:** `feed/add-post`, `feed/[id]` (detail), `update-password`
+- **Always:** `www`, a web page from `LINKS`
 
 Authentication gating is handled in layouts — check `app/_layout.tsx` and `app/(app)/_layout.tsx`. List every new route outside `(app)/` under a guard in `app/_layout.tsx`; one that isn't listed opens by deep link without signing in.
 
@@ -75,13 +76,13 @@ src/
 │   └── ui/        # Primitive components: Button, Input, Text, Modal, etc.
 ├── lib/
 │   ├── env.js     # Client env variables (import via @env)
-│   ├── hooks/     # Custom hooks (use-theme-config, use-is-first-time, etc.)
+│   ├── hooks/     # Custom hooks (use-cursor-pages, use-is-first-time, etc.)
 │   ├── i18n/      # i18next setup, resources, types, utils
 │   ├── providers/ # React context providers (api-provider, auth-provider)
 │   ├── stores/    # Zustand stores (auth-store, app-store)
 │   ├── secure-storage.ts # Encrypted MMKV for tokens, key in Keychain/Keystore
 │   ├── storage.tsx # MMKV storage wrapper, preferences only
-│   ├── test-utils.ts # Custom render() for tests
+│   ├── test-utils.tsx # Custom render() for tests
 │   └── utils.ts   # Shared utilities (includes createSelectors)
 ├── translations/  # i18n JSON files (keys must stay sorted — enforced by lint)
 └── types/         # Shared TypeScript types
@@ -178,7 +179,7 @@ The project enables the [superpowers](https://github.com/obra/superpowers) plugi
 ## Testing Patterns
 
 - Test files: `component-name.test.tsx` under `__tests__/`, mirroring the source path (`__tests__/features/auth/login-form.test.tsx`)
-- Use `renderWithProviders` from `src/lib/test-utils.ts` instead of bare `render`
+- Import `render` and `screen` from `@/lib/test-utils`, not from the library. A component that loads data also needs a `QueryClientProvider` around it, as in `__tests__/features/feed/feed.test.tsx`
 - `__tests__/a11y.test.ts` fails for a touchable without text or an `accessibilityLabel`; `__tests__/translations.test.ts` fails for a translation key that doesn't exist
 - Skip tests for simple display-only components
-- Jest preset: `jest-expo`; test environment: `jsdom` for web-adjacent tests
+- Jest preset: `jest-expo`

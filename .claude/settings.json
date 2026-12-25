@@ -8,7 +8,7 @@
       "Bash(pnpm check-all)",
       "Bash(pnpm lint)",
       "Bash(pnpm lint:translations)",
-      "Bash(pnpm test *)",
+      "Bash(pnpm test)",
       "Bash(pnpm type-check)"
     ],
     "deny": [
