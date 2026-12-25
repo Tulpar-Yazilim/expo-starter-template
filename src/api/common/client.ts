@@ -10,10 +10,18 @@ import { Env } from '@/lib/env';
 export const noStore: Record<string, string> =
   Platform.OS === 'ios' ? { 'Cache-Control': 'no-store' } : {};
 
+/**
+ * On web the session is an httpOnly cookie. Phones send the token themselves,
+ * and would save cookies in a file that isn't encrypted.
+ */
+export const usesCookies = Platform.OS === 'web';
+
 export const client = createAxiosInstance({
   baseURL: Env.API_URL,
   headers: noStore,
-  timeout: 10 * 60 * 1000, // 10 minutes × 60 seconds × 1000 ms = 600.000 ms
+  withCredentials: usesCookies,
+  // Give a large upload its own, longer timeout
+  timeout: 30_000,
 });
 
 export const clientInstance = async <T>(

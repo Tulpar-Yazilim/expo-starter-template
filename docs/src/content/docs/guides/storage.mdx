@@ -18,6 +18,6 @@ This storage isn't encrypted, so keep only preferences in it.
 
 ## Tokens and other secrets
 
-`secureStateStorage` is an encrypted MMKV instance for Zustand's `persist`. Its key is created on the first start and kept in the Keychain (iOS) or Keystore (Android) by `expo-secure-store`. The auth store uses it. On web nothing is encrypted, as browsers have no keychain.
+`secureStateStorage` is an encrypted MMKV instance for Zustand's `persist`. Its key is created on the first start and kept in the Keychain (iOS) or Keystore (Android) by `expo-secure-store`. The auth store uses it. Browsers have no keychain, so on web nothing is encrypted and the auth store [saves no tokens](/expo-starter-template/guides/authentication/#web).
 
 <CodeBlock file="src/lib/secure-storage.ts" />

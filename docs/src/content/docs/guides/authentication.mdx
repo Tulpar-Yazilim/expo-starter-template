@@ -22,11 +22,26 @@ The store is in `src/lib/stores/auth-store.ts`:
 
 <CodeBlock file="src/lib/stores/auth-store.ts" />
 
-- `token`: the access token, with the refresh token and expiry date when the API gives them. It's saved in [encrypted storage](/expo-starter-template/guides/storage/).
+- `token`: the access token, with the refresh token and expiry date when the API gives them. On phones it's saved in [encrypted storage](/expo-starter-template/guides/storage/).
 - `signIn`: saves the token.
 - `signOut`: removes it. Call `performSignOut`, which clears the cached API data too, or `signOut` from `@/lib`, which asks for confirmation first.
 
 Data about the user isn't in the store. `useUser` in `src/features/settings/api/use-user.ts` loads it from the API.
+
+## Web
+
+On web the session is an `httpOnly` cookie of the API, and no token is saved in the browser. The store only remembers that someone is signed in. Phones keep using the token and ignore cookies.
+
+The API has to:
+
+- set the session cookies on sign-in and on `/auth/refresh`, with `HttpOnly`, `Secure` and `SameSite=Lax` (or `Strict`). `SameSite` keeps other websites from sending requests as the user.
+- keep the refresh cookie when it answers a request with 401, or the session can't be renewed.
+- clear them on `POST /auth/logout`. The path is in `src/api/common/token-refresh.ts`.
+- be on the same site as the web app, such as `api.example.com` for `app.example.com`. Browsers block the cookies of other sites.
+- allow the exact address of the web app in `Access-Control-Allow-Origin`, with `Access-Control-Allow-Credentials: true`.
+- leave the tokens out of its answers to web, if it can.
+
+The demo API is on another site and has no `/auth/logout`. On web you stay signed in to it only until the page reloads.
 
 ## Use Authentication store
 

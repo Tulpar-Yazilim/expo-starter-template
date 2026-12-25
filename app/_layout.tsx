@@ -8,6 +8,7 @@ import React, { useCallback, useEffect } from 'react';
 import { AppState } from 'react-native';
 
 import interceptors from '@/api/common/interceptors';
+import { OfflineNotice } from '@/components/offline-notice';
 import {
   loadSelectedTheme,
   Providers,
@@ -54,8 +55,8 @@ function GuardedStack() {
       >
         <Stack.Screen name="(app)" options={{ headerShown: false }} />
         {/* A route not listed here can be opened by a deep link, signed in or not */}
-        <Stack.Screen name="feed/[id]" />
-        <Stack.Screen name="feed/add-post" />
+        <Stack.Screen name="feed/[id]" options={{ headerShown: false }} />
+        <Stack.Screen name="feed/add-post" options={{ headerShown: false }} />
         <Stack.Screen
           name="update-password"
           options={{
@@ -129,5 +130,10 @@ function RouterContent() {
     return <Stack />;
   }
 
-  return <GuardedStack key={language} />;
+  return (
+    <>
+      <GuardedStack key={language} />
+      <OfflineNotice />
+    </>
+  );
 }

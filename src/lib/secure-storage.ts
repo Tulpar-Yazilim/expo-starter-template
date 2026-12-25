@@ -44,7 +44,7 @@ function createKey(): string {
 }
 
 export function openSecureStorage(): MMKV {
-  // Browsers have no keychain; use httpOnly cookies if web is a real target
+  // Browsers have no keychain, so the auth store saves no tokens on web
   if (Platform.OS === 'web') {
     return createMMKV({ id: STORAGE_ID });
   }

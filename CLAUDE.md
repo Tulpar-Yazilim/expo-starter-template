@@ -95,9 +95,11 @@ src/
 
 Look here before writing a new one. The Style tab shows most of them.
 
-- `src/components`: `SubShell` (detail screen with back button, title and footer), `LoadError`, `LoadMore`, `ToggleRow`, `LanguageSwitcher`, `ErrorBoundary`
+- `src/components`: `SubShell` (detail screen with back button, title and footer), `LoadError`, `LoadMore`, `OfflineNotice` (already on every screen), `ToggleRow`, `LanguageSwitcher`, `ErrorBoundary`
 - `src/components/ui`: `RichEmptyState`, `SkeletonDetail`, `SkeletonList`, `RowGroup`, `FilterChip`, `Tag`, `StepProgress`, `CircleBackButton`
 - `src/lib`: `reportError` (Sentry, off without `SENTRY_DSN`), `LINKS` (pages `/www` may open), `useCursorPages` (spread its paging props into `LoadMore`), `usePullToRefresh`, `ensurePermission`, `errorDescription`, `hasErrorCode`
+
+`src/features/feed` is the example to copy: a paged list, a detail screen and a form.
 
 While data loads show a skeleton, when loading fails show `LoadError`, and only then an empty state.
 
@@ -114,7 +116,11 @@ Use `createSelectors` wrapper from `@/lib/utils` when defining stores — it gen
 
 Axios client in `src/api/common/client.ts` configured with `Env.API_URL`. React Query hooks live in the feature that uses them (`src/features/<feature>/api/`). Use `npx expo install` to add new dependencies so versions stay SDK-compatible.
 
+The client sends keys in `snake_case` and returns them in `camelCase`. If your API uses `camelCase`, remove `toSnakeCase` from `src/api/common/interceptors.ts`.
+
 A 401 renews the session once and repeats the request (`src/api/common/token-refresh.ts`; adapt the refresh path there). Only a refused refresh token signs the user out.
+
+On web the session is an `httpOnly` cookie and no token is saved; the docs' authentication guide lists what the API needs. `Alert` does nothing on web, so confirm with `confirmDestructive` from `@/lib/confirm`.
 
 ### Styling
 

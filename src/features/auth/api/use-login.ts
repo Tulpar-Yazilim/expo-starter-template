@@ -1,6 +1,6 @@
 import { createMutation } from 'react-query-kit';
 
-import { client } from '@/api/common';
+import { client, usesCookies } from '@/api/common';
 import { signIn } from '@/lib';
 
 type Variables = {
@@ -29,11 +29,12 @@ const login = async (variables: Variables) => {
       ...variables,
     },
   });
-  if (data && data.accessToken) {
+  // With cookies the API may send no tokens
+  if (data?.accessToken || usesCookies) {
     signIn({
-      accessToken: data.accessToken,
-      refreshToken: data.refreshToken,
-      expireDate: data.expireDate,
+      accessToken: data?.accessToken,
+      refreshToken: data?.refreshToken,
+      expireDate: data?.expireDate,
     });
   }
   return data;

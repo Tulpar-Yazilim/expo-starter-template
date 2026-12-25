@@ -5,13 +5,16 @@ import {
 } from 'axios';
 
 import { useAuth } from '@/lib';
+import { reportError } from '@/lib/crash-reporting';
 import { Env } from '@/lib/env';
 
-import { noStore } from './client';
+import { noStore, usesCookies } from './client';
 import { toCamelCase } from './utils';
 
 // Adapt these to your API.
 const REFRESH_PATH = '/auth/refresh';
+/** Only called on web, to have the API clear its cookies. */
+const LOGOUT_PATH = '/auth/logout';
 const REFUSED_STATUSES = [400, 401, 403];
 
 /** Renewed this long before it runs out, so no request leaves with a dying token. */
@@ -34,13 +37,23 @@ export type RetriableConfig = InternalAxiosRequestConfig & {
 export const refreshClient = createAxiosInstance({
   baseURL: Env.API_URL,
   headers: noStore,
+  withCredentials: usesCookies,
   timeout: 30_000,
 });
+
+// Scripts can't remove an httpOnly cookie, so signing out needs the API
+if (usesCookies) {
+  useAuth.subscribe((state, previous) => {
+    if (previous.token && !state.token) {
+      refreshClient.post(LOGOUT_PATH).catch(reportError);
+    }
+  });
+}
 
 async function renew(): Promise<RefreshOutcome> {
   const { token, session } = useAuth.getState();
   const refreshToken = token?.refreshToken;
-  if (!refreshToken) {
+  if (!refreshToken && !usesCookies) {
     return 'rejected';
   }
   try {
@@ -50,13 +63,14 @@ async function renew(): Promise<RefreshOutcome> {
       return 'unavailable';
     }
     const next = toCamelCase(response.data);
-    if (typeof next?.accessToken !== 'string') {
+    // With cookies the API may answer without a body
+    if (typeof next?.accessToken !== 'string' && !usesCookies) {
       return 'rejected';
     }
     useAuth.getState().signIn({
-      accessToken: next.accessToken,
-      refreshToken: next.refreshToken ?? refreshToken,
-      expireDate: next.expireDate,
+      accessToken: next?.accessToken,
+      refreshToken: next?.refreshToken ?? refreshToken,
+      expireDate: next?.expireDate,
     });
     return 'renewed';
   } catch (error) {
@@ -90,9 +104,10 @@ export function canRefresh(
   status: number | undefined,
   request: RetriableConfig | undefined,
 ): request is RetriableConfig {
+  const { token } = useAuth.getState();
   return (
     status === 401 &&
     Boolean(request && !request.isRetry) &&
-    Boolean(useAuth.getState().token?.refreshToken)
+    Boolean(usesCookies ? token : token?.refreshToken)
   );
 }

@@ -1,4 +1,8 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import {
+  onlineManager,
+  QueryClient,
+  QueryClientProvider,
+} from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import type React from 'react';
 
@@ -28,4 +32,24 @@ it('loads pages until there is no next cursor', async () => {
   await waitFor(() => expect(result.current.items).toEqual([1, 2, 3]));
   expect(fetchPage).toHaveBeenLastCalledWith('c1');
   expect(result.current.hasMore).toBe(false);
+});
+
+it('is loading, not empty, while the first page waits for a connection', async () => {
+  onlineManager.setOnline(false);
+  const queryClient = new QueryClient();
+  const { result } = await renderHook(
+    () => useCursorPages(['offline'], async () => ({ items: [1] })),
+    {
+      wrapper: ({ children }: { children: React.ReactNode }) => (
+        <QueryClientProvider client={queryClient}>
+          {children}
+        </QueryClientProvider>
+      ),
+    },
+  );
+  expect(result.current.isLoading).toBe(true);
+
+  await act(async () => onlineManager.setOnline(true));
+  await waitFor(() => expect(result.current.items).toEqual([1]));
+  queryClient.clear();
 });

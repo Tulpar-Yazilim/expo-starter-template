@@ -92,6 +92,7 @@
     "notFound": "Kayıt bulunamadı",
     "november": "Kasım",
     "october": "Ekim",
+    "offline": "İnternet bağlantısı yok",
     "openSettings": "Ayarları aç",
     "options": "Seçenekler",
     "other": "Diğer",
@@ -129,6 +130,22 @@
     "view": "Görüntüle",
     "view_all": "Tümünü Görüntüle",
     "yes": "Evet"
+  },
+  "feed": {
+    "addPost": {
+      "bodyField": "Metin",
+      "bodyRequired": "Metin zorunludur",
+      "submit": "Paylaş",
+      "success": "Gönderiniz paylaşıldı.",
+      "title": "Gönderi Ekle",
+      "titleField": "Başlık",
+      "titleRequired": "Başlık zorunludur"
+    },
+    "empty": {
+      "message": "İlk paylaşan siz olun.",
+      "title": "Henüz gönderi yok"
+    },
+    "post": "Gönderi"
   },
   "forgotPassword": {
     "buttonLabel": "Sıfırlama Talimatları Gönder",

@@ -1,81 +1,72 @@
-import { FlashList } from '@shopify/flash-list';
-import React from 'react';
+import { useRouter } from 'expo-router';
+import type React from 'react';
 
-import { EmptyList, FocusAwareStatusBar, Text, View } from '@/components/ui';
+import { LoadError } from '@/components/load-error';
+import { LoadMore } from '@/components/load-more';
+import {
+  FocusAwareStatusBar,
+  List,
+  RichEmptyState,
+  SkeletonList,
+  View,
+} from '@/components/ui';
+import { translate, usePullToRefresh } from '@/lib';
 
-/* ---------- TYPES ---------- */
-type Product = {
-  id: number;
-  title: string;
-  category: string;
-  price: number;
-  discountPercentage: number;
-  rating: number;
-  stock: number;
-  tags: Array<string>;
-  brand: string;
-  sku: string;
-};
+import { usePosts } from '../api/use-posts';
+import { type Post } from '../types';
+import { PostRow } from './post-row';
 
-/* ---------- DATA ---------- */
-const data: Array<Product> = [
-  {
-    id: 1,
-    title: 'Essence Mascara Lash Princess',
-    category: 'beauty',
-    price: 9.99,
-    discountPercentage: 7.17,
-    rating: 4.94,
-    stock: 5,
-    tags: ['beauty', 'mascara'],
-    brand: 'Essence',
-    sku: 'RCH45Q1A',
-  },
-  {
-    id: 2,
-    title: 'Essence Mascara Lash Princess 2',
-    category: 'beauty',
-    price: 11.99,
-    discountPercentage: 7.17,
-    rating: 4.94,
-    stock: 5,
-    tags: ['beauty', 'mascara'],
-    brand: 'Essence',
-    sku: 'RCH45Q1A',
-  },
-];
+const renderPost = ({ item }: { item: Post }): React.ReactElement => (
+  <PostRow post={item} />
+);
 
-/* ---------- COMPONENT ---------- */
-export function FeedScreen() {
-  const renderItem = React.useCallback(
-    ({ item }: { item: Product }) => (
-      <View className="border-b border-gray-200 p-4">
-        <Text className="text-base font-semibold">{item.title}</Text>
+function Posts(): React.ReactElement {
+  const router = useRouter();
+  const { items, isLoading, isError, refetch, ...paging } = usePosts();
+  const pullToRefresh = usePullToRefresh(refetch);
 
-        <Text className="text-sm text-gray-500">
-          {item.brand} • {item.category}
-        </Text>
-
-        <Text className="mt-1">💰 {item.price} $</Text>
-
-        <Text className="mt-1 text-xs text-gray-400">
-          ⭐ {item.rating} | Stock: {item.stock}
-        </Text>
+  if (isLoading) {
+    return (
+      <View className="p-4">
+        <SkeletonList rows={8} media={false} />
       </View>
-    ),
-    [],
+    );
+  }
+  // A failed refresh or next page keeps the posts that are already there
+  if (isError && items.length === 0) {
+    return <LoadError onRetry={() => void refetch()} />;
+  }
+  return (
+    <List<Post>
+      {...pullToRefresh}
+      data={items}
+      renderItem={renderPost}
+      keyExtractor={(post) => String(post.id)}
+      ListEmptyComponent={
+        <RichEmptyState
+          icon="newspaper-outline"
+          title={translate('feed.empty.title')}
+          message={translate('feed.empty.message')}
+          primaryAction={{
+            label: translate('feed.addPost.title'),
+            onPress: () => router.push('/feed/add-post'),
+          }}
+        />
+      }
+      ListFooterComponent={
+        <View className="p-4">
+          <LoadMore {...paging} />
+        </View>
+      }
+    />
   );
+}
 
+export function FeedScreen(): React.ReactElement {
   return (
     <View className="flex-1">
       <FocusAwareStatusBar />
-
-      <FlashList<Product>
-        data={data}
-        renderItem={renderItem}
-        keyExtractor={(item) => item.id.toString()}
-        ListEmptyComponent={<EmptyList isLoading={false} />}
-      />
+      <Posts />
     </View>
   );
 }

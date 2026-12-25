@@ -38,10 +38,10 @@ export default function interceptors() {
 
     config.headers[ACCEPT_LANGUAGE] = useAppStore.getState().language;
 
-    if (token) {
-      const { accessToken } = token;
-      config.headers[AUTHORIZATION_HEADER] = `Bearer ${accessToken}`;
-    }
+    // Undefined also takes the old token off a request that is sent again
+    config.headers[AUTHORIZATION_HEADER] = token?.accessToken
+      ? `Bearer ${token.accessToken}`
+      : undefined;
 
     return config;
   });
