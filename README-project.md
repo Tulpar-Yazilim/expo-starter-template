@@ -51,7 +51,8 @@ The app starts against a demo API, sign in with `emilys` / `emilyspass`. Set you
 4. In `src/lib/links.ts`, set your privacy policy, terms and website; the stores check the first two.
 5. Create `.env.qa`, `.env.staging` and `.env.production` from `.env.sample`. Git ignores them; [EAS.md](/EAS.md) explains how to upload them.
 6. For crash reports, create a Sentry project and set `SENTRY_DSN` in the environment files ([guide](https://tulpar-yazilim.github.io/expo-starter-template/recipes/sentry-setup/)).
-7. To get a pull request when the template has a new release, add the `UPDATE_FROM_TEMPLATE_PAT` secret described in `.github/workflows/sync-with-template.yml`.
+7. For push notifications, send the token to your API in `src/lib/notifications/index.ts`. Android also needs a Firebase project: put its `google-services.json` in the project and set its path as `android.googleServicesFile` in `app.config.ts`.
+8. To get a pull request when the template has a new release, add the `UPDATE_FROM_TEMPLATE_PAT` secret described in `.github/workflows/sync-with-template.yml`.
 
 ## ✍️ Documentation
 
