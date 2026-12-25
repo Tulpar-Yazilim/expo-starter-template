@@ -4,7 +4,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { translate } from '@/lib/i18n';
 import { queryClient } from '@/lib/providers/api-provider';
-import { mmkvStorage } from '@/lib/storage';
+import { secureStateStorage } from '@/lib/secure-storage';
 
 import { createSelectors } from '../utils';
 
@@ -15,20 +15,8 @@ interface TokenState {
   expireDate?: string;
 }
 
-interface UserDto {
-  id?: string;
-  name?: string | null;
-  surname?: string | null;
-  imageUrl?: string | null;
-  email?: string | null;
-  phone?: string | null;
-  fullName?: string | null;
-  userName?: string | null;
-}
-
 interface AuthState {
   token?: TokenState;
-  user?: UserDto;
   hydrated: boolean;
   /** Changes on every sign-out, so a late answer isn't taken for the next user's. */
   session: number;
@@ -51,7 +39,7 @@ const _useAuth = create<AuthState>()(
     }),
     {
       name: 'auth-store',
-      storage: createJSONStorage(() => mmkvStorage),
+      storage: createJSONStorage(() => secureStateStorage),
       partialize: (state) => ({
         token: state.token,
       }),

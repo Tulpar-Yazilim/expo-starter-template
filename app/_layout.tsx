@@ -17,6 +17,7 @@ import {
   useIsFirstTime,
   useSetupReactQueryLifecycle,
 } from '@/lib';
+import { initCrashReporting } from '@/lib/crash-reporting';
 
 export { ErrorBoundary } from '@/components/error-boundary';
 
@@ -24,6 +25,7 @@ export const unstable_settings = {
   anchor: '(app)',
 };
 
+initCrashReporting();
 loadSelectedTheme();
 interceptors();
 // Prevent the splash screen from auto-hiding before asset loading is complete.
@@ -51,6 +53,9 @@ function GuardedStack() {
         redirectTo={isFirstTime ? 'onboarding' : 'sign-in'}
       >
         <Stack.Screen name="(app)" options={{ headerShown: false }} />
+        {/* A route not listed here can be opened by a deep link, signed in or not */}
+        <Stack.Screen name="feed/[id]" />
+        <Stack.Screen name="feed/add-post" />
         <Stack.Screen
           name="update-password"
           options={{

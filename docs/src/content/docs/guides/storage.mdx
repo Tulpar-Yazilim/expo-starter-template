@@ -14,4 +14,10 @@ The starter comes with a simple storage module that uses [react-native-mmkv](htt
 
 <CodeBlock file="src/lib/storage.tsx" />
 
-The `react-native-mmkv` library provides various features such as using hooks and adding encryption to stored data. Feel free to check the [official docs](https://github.com/mrousavy/react-native-mmkv) for more information.
+This storage isn't encrypted, so keep only preferences in it.
+
+## Tokens and other secrets
+
+`secureStateStorage` is an encrypted MMKV instance for Zustand's `persist`. Its key is created on the first start and kept in the Keychain (iOS) or Keystore (Android) by `expo-secure-store`. The auth store uses it. On web nothing is encrypted, as browsers have no keychain.
+
+<CodeBlock file="src/lib/secure-storage.ts" />

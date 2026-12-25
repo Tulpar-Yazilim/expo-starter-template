@@ -25,6 +25,8 @@ const routes = {
   'sign-up': Empty,
   'forgot-password': Empty,
   'update-password': Empty,
+  'feed/[id]': Empty,
+  'feed/add-post': Empty,
   www: Empty,
 };
 
@@ -43,4 +45,22 @@ describe('RootLayout guards', () => {
 
     expect(screen).toHavePathname(path);
   });
+
+  it.each(['/feed/1', '/feed/add-post', '/update-password'])(
+    'keeps %s for signed-in users',
+    async (initialUrl) => {
+      jest.mocked(useIsFirstTime).mockReturnValue([false, jest.fn()]);
+      const open = async (isAuthenticated: boolean): Promise<void> => {
+        jest
+          .mocked(useAuthProvider)
+          .mockReturnValue({ isAuthenticated, loading: false, ready: true });
+        await renderRouter(routes, { initialUrl });
+      };
+
+      await open(false);
+      expect(screen).toHavePathname('/sign-in');
+      await open(true);
+      expect(screen).toHavePathname(initialUrl);
+    },
+  );
 });
