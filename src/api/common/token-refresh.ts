@@ -1,3 +1,4 @@
+import { onlineManager } from '@tanstack/react-query';
 import {
   create as createAxiosInstance,
   type InternalAxiosRequestConfig,
@@ -7,6 +8,7 @@ import {
 import { useAuth } from '@/lib';
 import { reportError } from '@/lib/crash-reporting';
 import { Env } from '@/lib/env';
+import { storage } from '@/lib/storage';
 
 import { noStore, usesCookies } from './client';
 import { toCamelCase } from './utils';
@@ -16,6 +18,8 @@ const REFRESH_PATH = '/auth/refresh';
 /** Only called on web, to have the API clear its cookies. */
 const LOGOUT_PATH = '/auth/logout';
 const REFUSED_STATUSES = [400, 401, 403];
+
+const LOGOUT_PENDING = 'logout-pending';
 
 /** Renewed this long before it runs out, so no request leaves with a dying token. */
 const RENEW_MARGIN_MS = 60_000;
@@ -41,13 +45,35 @@ export const refreshClient = createAxiosInstance({
   timeout: 30_000,
 });
 
-// Scripts can't remove an httpOnly cookie, so signing out needs the API
+/**
+ * Scripts can't remove an httpOnly cookie, so signing out needs the API. When
+ * that fails the cookie still works, so it's tried again until it succeeds.
+ */
+function endWebSession(): void {
+  if (storage.getBoolean(LOGOUT_PENDING) && !useAuth.getState().token) {
+    refreshClient
+      .post(LOGOUT_PATH)
+      .then(() => storage.remove(LOGOUT_PENDING))
+      .catch(reportError);
+  }
+}
+
 if (usesCookies) {
   useAuth.subscribe((state, previous) => {
-    if (previous.token && !state.token) {
-      refreshClient.post(LOGOUT_PATH).catch(reportError);
+    if (state.token) {
+      // A new session has replaced the old cookies
+      storage.remove(LOGOUT_PENDING);
+    } else if (previous.token) {
+      storage.set(LOGOUT_PENDING, true);
+      endWebSession();
     }
   });
+  onlineManager.subscribe((isOnline) => {
+    if (isOnline) {
+      endWebSession();
+    }
+  });
+  endWebSession();
 }
 
 async function renew(): Promise<RefreshOutcome> {
