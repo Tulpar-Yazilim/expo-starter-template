@@ -6,12 +6,13 @@
 # As this workflow will push code to the repo, we set up GitHub Bot as a Git user.
 # This Workflow need to be triggered manually from the Actions tab in the repo.
 #         1. Choose your release type (patch, minor, major)
-#         2. The workflow bumps the version in cli/package.json, publishes the CLI and pushes the new version
+#         2. The workflow bumps the version in cli/package.json, sends the CLI to npm's staging area and pushes the new version
+#         3. A maintainer approves it with 2FA under "Staged Packages" on npmjs.com. Until then nobody can install it.
 #
 
 # 🔑 No secrets are needed. npm trusts this workflow file ("Trusted Publisher" in the package's settings on npmjs.com):
 #         - Update the settings there if you rename this file or the repo.
-#         - Don't install packages here: they could publish the CLI too.
+#         - Don't install packages here: they could send their own version of the CLI.
 
 name: Deploy CLI to NPM Registry
 
@@ -33,7 +34,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: CLI
-      url: https://www.npmjs.com/package/create-tp-expo-starter/v/${{ env.NEW_VERSION }}
+      url: https://www.npmjs.com/package/create-tp-expo-starter
     permissions:
       contents: write
       id-token: write
@@ -58,9 +59,9 @@ jobs:
         run: |
           git add "cli/package.json"
           git commit -m "build(cli): release CLI v${{ env.NEW_VERSION }}"
-      - name: 📦 Publish to NPM registry
+      - name: 📦 Send to NPM for approval
         run: |
           cd cli
-          npm publish
+          npm stage publish
       - name: 🔗 Push changes to repository
         run: git push origin
