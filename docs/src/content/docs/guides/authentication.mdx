@@ -36,7 +36,7 @@ The API has to:
 
 - set the session cookies on sign-in and on `/auth/refresh`, with `HttpOnly`, `Secure` and `SameSite=Lax` (or `Strict`). `SameSite` keeps other websites from sending requests as the user.
 - keep the refresh cookie when it answers a request with 401, or the session can't be renewed.
-- clear them on `POST /auth/logout`. The path is in `src/api/common/token-refresh.ts`.
+- clear them on `POST /auth/logout`, also when the session is already over. The app repeats the call until it succeeds. The path is in `src/api/common/token-refresh.ts`.
 - be on the same site as the web app, such as `api.example.com` for `app.example.com`. Browsers block the cookies of other sites.
 - allow the exact address of the web app in `Access-Control-Allow-Origin`, with `Access-Control-Allow-Credentials: true`.
 - leave the tokens out of its answers to web, if it can.

@@ -10,8 +10,8 @@ jest.mock('react-native-mmkv', () => {
   const sharedMockStorage = new Map<string, string>();
   const createStorage = () => ({
     getString: (key: string) => sharedMockStorage.get(key),
-    set: (key: string, value: string) => {
-      sharedMockStorage.set(key, value);
+    set: (key: string, value: string | number | boolean) => {
+      sharedMockStorage.set(key, String(value));
     },
     remove: (key: string) => {
       sharedMockStorage.delete(key);

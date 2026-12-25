@@ -1,3 +1,4 @@
+import { onlineManager } from '@tanstack/react-query';
 import { AxiosError, type InternalAxiosRequestConfig } from 'axios';
 import { Platform } from 'react-native';
 
@@ -70,6 +71,32 @@ describe('a session on web', () => {
     performSignOut();
     await new Promise(setImmediate);
     expect(sent).toEqual([['/auth/logout', undefined]]);
+  });
+
+  it('tries the sign-out again when the API could not be reached', async () => {
+    const reconnect = async (): Promise<void> => {
+      onlineManager.setOnline(false);
+      onlineManager.setOnline(true);
+      await new Promise(setImmediate);
+    };
+    refreshClient.defaults.adapter = answer(503);
+    performSignOut();
+    await new Promise(setImmediate);
+    await reconnect();
+    expect(sent).toHaveLength(2);
+    // Done, so not again
+    await reconnect();
+    expect(sent).toHaveLength(2);
+  });
+
+  it('does not end the session of the next user', async () => {
+    refreshClient.defaults.adapter = answer(503);
+    performSignOut();
+    await new Promise(setImmediate);
+    signIn({});
+    onlineManager.setOnline(false);
+    onlineManager.setOnline(true);
+    expect(sent).toHaveLength(1);
   });
 
   it('asks before signing out, though web has no Alert', () => {
