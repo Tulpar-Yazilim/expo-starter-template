@@ -48,8 +48,10 @@ The app starts against a demo API, sign in with `emilys` / `emilyspass`. Set you
 1. In `env.js`, check `BUNDLE_ID` and `PACKAGE` (they can't change once the app is in a store) and set `EXPO_ACCOUNT_OWNER`.
 2. Run `npx eas-cli@latest init` and put the project ID it gives you in `EAS_PROJECT_ID` in `env.js`.
 3. In `eas.json`, replace the sample `ascAppId` values with your App Store Connect app ID.
-4. Create `.env.qa`, `.env.staging` and `.env.production` from `.env.sample`. Git ignores them; [EAS.md](/EAS.md) explains how to upload them.
-5. To get a pull request when the template has a new release, add the `UPDATE_FROM_TEMPLATE_PAT` secret described in `.github/workflows/sync-with-template.yml`.
+4. In `src/lib/links.ts`, set your privacy policy, terms and website; the stores check the first two.
+5. Create `.env.qa`, `.env.staging` and `.env.production` from `.env.sample`. Git ignores them; [EAS.md](/EAS.md) explains how to upload them.
+6. For crash reports, create a Sentry project and set `SENTRY_DSN` in the environment files ([guide](https://tulpar-yazilim.github.io/expo-starter-template/recipes/sentry-setup/)).
+7. To get a pull request when the template has a new release, add the `UPDATE_FROM_TEMPLATE_PAT` secret described in `.github/workflows/sync-with-template.yml`.
 
 ## ✍️ Documentation
 

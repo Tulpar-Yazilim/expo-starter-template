@@ -9,5 +9,9 @@ appId: ${APP_ID}
 - tapOn:
     id: 'settings-tab'
 - assertVisible: 'Settings'
+- extendedWaitUntil:
+    visible: 'Emily Johnson'
+    timeout: 15000
+- assertVisible: 'Delete account'
 - scrollUntilVisible:
     element: 'Sign Out'

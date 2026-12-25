@@ -12,26 +12,20 @@ import {
   Text,
   View,
 } from '@/components/ui';
-import { signOut, useAuth } from '@/lib';
+import { signOut } from '@/lib';
 
+import { DeleteAccountItem } from './delete-account-item';
 import { Item } from './item';
 import { ItemsContainer } from './items-container';
 import { LanguageItem } from './language-item';
 import { LinkItem } from './link-item';
+import { ProfileCard } from './profile-card';
 import { ThemeItem } from './theme-item';
 
 export function SettingsScreen() {
-  const user = useAuth((state) => state.user);
   const { colorScheme } = useColorScheme();
   const isDark = colorScheme === 'dark';
   const iconColor = isDark ? colors.neutral[400] : colors.neutral[500];
-
-  const initials =
-    user?.fullName
-      ?.split(' ')
-      .slice(0, 2)
-      .map((n) => n.charAt(0).toUpperCase())
-      .join('') ?? 'TL';
 
   return (
     <>
@@ -41,24 +35,7 @@ export function SettingsScreen() {
         contentContainerClassName="px-4 pb-8 pt-6 gap-4"
         showsVerticalScrollIndicator={false}
       >
-        {/* Profile Card */}
-        <View className="mt-3 overflow-hidden rounded-xl border border-neutral-200 bg-white dark:border-neutral-700 dark:bg-charcoal-800">
-          <View className="flex-row items-center gap-4 p-4">
-            <View className="size-14 items-center justify-center rounded-full bg-primary-100 p-3 dark:bg-primary-900">
-              <Text className="text-xl font-bold text-primary-600 dark:text-primary-300">
-                {initials}
-              </Text>
-            </View>
-            <View className="flex-1 gap-0.5">
-              <Text className="text-base font-bold dark:text-white">
-                {user?.fullName ?? ''}
-              </Text>
-              <Text className="text-sm text-neutral-500 dark:text-neutral-400">
-                {user?.email ?? ''}
-              </Text>
-            </View>
-          </View>
-        </View>
+        <ProfileCard />
 
         {/* Account */}
         <ItemsContainer title="settings.account.title">
@@ -70,6 +47,11 @@ export function SettingsScreen() {
               }
             />
           </Link>
+          <DeleteAccountItem
+            icon={
+              <Icon type="feather" name="trash-2" size={16} color={iconColor} />
+            }
+          />
         </ItemsContainer>
 
         {/* General */}
@@ -81,15 +63,13 @@ export function SettingsScreen() {
         {/* Links */}
         <ItemsContainer title="settings.links">
           <LinkItem
-            text="settings.privacy"
-            url="https://www.google.com"
+            page="privacy"
             icon={
               <Icon type="feather" name="shield" size={16} color={iconColor} />
             }
           />
           <LinkItem
-            text="settings.terms"
-            url="https://www.google.com"
+            page="terms"
             icon={
               <Icon
                 type="feather"
@@ -100,8 +80,7 @@ export function SettingsScreen() {
             }
           />
           <LinkItem
-            text="settings.website"
-            url="https://www.google.com"
+            page="website"
             icon={
               <Icon type="feather" name="globe" size={16} color={iconColor} />
             }
