@@ -14,6 +14,9 @@ on:
 jobs:
   sonar:
     runs-on: ubuntu-latest
+    env:
+      # Only whether the secrets are set: installed packages must not see the token.
+      SONAR_CONFIGURED: ${{ secrets.SONAR_TOKEN != '' && secrets.SONAR_URL != '' && secrets.SONAR_PROJECT != '' }}
     steps:
       - name: 📦 Checkout project repo
         uses: actions/checkout@v4
@@ -27,23 +30,23 @@ jobs:
         run: pnpm test:ci
 
       - name: SonarQube Scan
-        if: env.SONAR_TOKEN != '' && env.SONAR_HOST_URL != '' && env.SONAR_PROJECT != ''
+        if: env.SONAR_CONFIGURED == 'true'
         uses: sonarsource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: ${{ secrets.SONAR_URL }}
         with:
           args: >
-            -Dsonar.sonar.sources=./src 
+            -Dsonar.sources=./src
             -Dsonar.qualitygate.wait=true
             -Dsonar.projectBaseDir=.
             -Dsonar.verbose=false
             -Dsonar.projectKey=${{ secrets.SONAR_PROJECT }}
-            -Dsonar.sonar.sourceEncoding=UTF-8
+            -Dsonar.sourceEncoding=UTF-8
             -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
             -Dsonar.coverage.exclusions=**/node_modules/**,**/storage/**,**/**.config.js,**/*.test.ts,**/*.test.tsx,**/*.spec.ts,**/*.spec.tsx,**/icons/**,**/docs/**,**/cli/**,**/android/**,**/ios/**,env.js,app.config.ts,jest-setup.ts
             -Dsonar.exclusions=**/docs/**,**/__mocks__/**,**/__tests__/**,**/*.test.ts,**/*.test.tsx,**/*.spec.ts,**/*.spec.tsx,app.config.ts,jest-setup.ts
 
       - name: ℹ️ SonarQube configuration missing
-        if: env.SONAR_TOKEN == '' || env.SONAR_HOST_URL == '' || env.SONAR_PROJECT == ''
+        if: env.SONAR_CONFIGURED != 'true'
         run: echo "⚠️ SonarQube secrets not configured. To enable SonarQube analysis, add SONAR_TOKEN, SONAR_URL, and SONAR_PROJECT to repository secrets."
