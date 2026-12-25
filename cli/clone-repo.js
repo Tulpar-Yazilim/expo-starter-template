@@ -7,7 +7,11 @@ const getLatestRelease = async () => {
       `https://api.github.com/repos/${TEMPLATE_REPOSITORY}/releases/latest`
     );
     const releaseData = await repoData.json();
-    return releaseData.tag_name || 'master';
+    // It ends up in a shell command
+    if (!/^v?\d[\w.-]*$/.test(releaseData.tag_name)) {
+      throw new Error('Not a version');
+    }
+    return releaseData.tag_name;
   } catch (error) {
     console.warn(
       'Failed to retrieve the latest release; will use the master branch instead'
