@@ -19,6 +19,8 @@ You need the path, the parameters and one real response of each endpoint. Look i
 | A detail screen | `api/use-post.ts`, `components/post-screen.tsx` |
 | A form | `api/use-add-post.ts`, `components/add-post-screen.tsx` |
 
+Build the screen from what exists: follow "UI Rules" in AGENTS.md, and look in `src/components` before writing a component.
+
 Leave out what only the demo API needs: `JSON.stringify` and `DEMO_USER_ID` in `use-add-post.ts`, and counting with `skip` when the API sends a cursor.
 
 Keep the order: skeleton while loading, `LoadError` when it failed, then the empty state. Keep `encodeURIComponent` on ids in paths, as they can come from a deep link.

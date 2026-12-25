@@ -62,7 +62,8 @@
     "check-all": "pnpm lint && pnpm type-check && pnpm lint:translations && pnpm test",
     "test:ci": "pnpm test --coverage",
     "test:watch": "pnpm test --watch",
-    "install-maestro": "curl -Ls 'https://get.maestro.mobile.dev' | MAESTRO_VERSION=2.10.0 bash",
+    "setup:ai": "node scripts/setup-ai.js",
+    "install-maestro": "bash scripts/install-maestro.sh",
     "e2e-test": "maestro test .maestro/ -e APP_ID=com.expostarter.development"
   },
   "dependencies": {

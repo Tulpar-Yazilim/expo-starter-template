@@ -3,7 +3,11 @@
 const { consola } = require('consola');
 const { showMoreDetails } = require('./utils.js');
 const { cloneLatestTemplateRelease } = require('./clone-repo.js');
-const { setupProject, installDependencies } = require('./setup-project.js');
+const {
+  setupProject,
+  installDependencies,
+  installAiTools,
+} = require('./setup-project.js');
 const pkg = require('./package.json');
 
 const [major] = process.versions.node.split('.').map(Number);
@@ -40,6 +44,7 @@ const createApp = async () => {
   const release = await cloneLatestTemplateRelease(projectName);
   await setupProject(projectName, release);
   await installDependencies(projectName);
+  await installAiTools(projectName);
   showMoreDetails(projectName);
 };
 

@@ -105,7 +105,37 @@ Look here before writing a new one. The Style tab shows most of them.
 
 `src/features/feed` is the example to copy: a paged list, a detail screen and a form. The `new-feature` skill lists the steps.
 
-While data loads show a skeleton, when loading fails show `LoadError`, and only then an empty state.
+### UI Rules
+
+**Reuse first.** Before writing a component, stop at the first step that fits:
+
+1. It exists in `src/components/ui`, `src/components` or the feature: use it.
+2. It exists but lacks something small: add a prop to it. Don't copy it, and don't wrap it for one screen.
+3. The same block is now needed a second time: extract it and replace both places. Within one feature it goes to that feature's `components/`, across features to `src/components`.
+4. It is needed once: write it in the feature. No props or variants for later.
+
+The same goes for hooks, helpers and zod schemas. A shared component takes text, data and callbacks as props; it doesn't fetch, navigate or know a feature.
+
+**What to build screens from.** ESLint refuses the React Native originals of these, other icon sets and hex colors in `app/` and `src/features/`:
+
+| For | Use |
+| --- | --- |
+| A detail or form screen | `SubShell`, with the main button in `footer` or as the last field |
+| Text, images, icons | `Text`, `Image`, `Icon` |
+| A list that can grow | `List`, not `.map()` in a `ScrollView` |
+| A form field | `ControlledInput`, `ControlledSelect`; `react-hook-form` with a zod schema |
+| A sheet | `Modal` with `useModal` |
+| A short result message | `showMessage`; `confirmDestructive` before deleting |
+
+**Every screen:**
+
+- While data loads show a skeleton, when loading fails show `LoadError`, and only then an empty state.
+- A button that sends something shows `loading` and is `disabled` until the answer arrives.
+- Light and dark: every background, text and border color has its `dark:` pair.
+- Spacing comes from the Tailwind scale; an arbitrary value such as `w-[137px]` needs a reason.
+- Touch targets are at least 44 points (`min-h-11`), and an icon-only one has an `accessibilityLabel`.
+- Text can grow and translations are longer: no fixed height around text, `numberOfLines` where a row must stay short.
+- Every text comes from `src/translations`.
 
 ### State Management
 
@@ -169,12 +199,28 @@ The pre-commit hook blocks direct commits to `main`/`master`, runs `tsc --noemit
 
 The pre-push hook runs the tests.
 
-## Design and Planning
+## Skills
 
-The project enables the [superpowers](https://github.com/obra/superpowers) plugin for Claude Code in `.claude/settings.json`. For work bigger than a small fix:
+Work with these skills. The plugins that bring them are listed in `.claude/settings.json`; when one is missing, ask the user to run `pnpm setup:ai` and go on with the rules in this file.
 
-- Agree on the design first and commit it to `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`
-- Then write the plan to `docs/superpowers/plans/YYYY-MM-DD-<topic>.md`
+| Work | Skills, in this order |
+| --- | --- |
+| A new feature, or a change in how something works | `superpowers:brainstorming`, `superpowers:writing-plans`, `new-feature`, `superpowers:test-driven-development` |
+| A bug | `superpowers:systematic-debugging`, `superpowers:test-driven-development` |
+| A new screen design or a new look | `frontend-design` for the direction, `expo:expo-native-ui` for what feels right on a phone |
+| Something slow, janky or too big | `react-native-best-practices` |
+| Routes, animations, native modules, EAS, an SDK upgrade | the `expo:` skill of that name |
+| Before saying it is done | `check-on-device`, `superpowers:verification-before-completion` |
+
+A small fix needs no design or plan. For bigger work, agree on the design first and commit it to `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`, then write the plan to `docs/superpowers/plans/YYYY-MM-DD-<topic>.md`.
+
+The plugins are written for any app. **Where they differ from this file, this file wins:**
+
+- Requests go through the axios `client` and React Query hooks, not `fetch`.
+- Styles are NativeWind classes, with colors and fonts from `tailwind.config.js`; no `StyleSheet`, CSS files or web fonts.
+- Icons come from `Icon` in `@/components/ui`.
+- Tests live in `__tests__/`, not next to the code.
+- The app needs a development build; it doesn't run in Expo Go.
 
 ## Testing Patterns
 

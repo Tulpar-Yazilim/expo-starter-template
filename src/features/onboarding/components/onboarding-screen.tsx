@@ -1,6 +1,5 @@
 import { useRouter } from 'expo-router';
 import { useColorScheme } from 'nativewind';
-import { ScrollView } from 'react-native';
 
 import { LanguageSwitcher } from '@/components/language-switcher';
 import {
@@ -8,6 +7,7 @@ import {
   FocusAwareStatusBar,
   Image,
   SafeAreaView,
+  ScrollView,
   Text,
   View,
 } from '@/components/ui';
