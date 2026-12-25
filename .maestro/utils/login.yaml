@@ -17,5 +17,13 @@ tags:
 - tapOn:
     id: 'login-button'
 - extendedWaitUntil:
-    visible: 'Feed'
+    visible: 'Feed|Save Password\?'
     timeout: 15000
+# iOS sometimes offers to save the password, over the app
+- runFlow:
+    when:
+      platform: iOS
+      visible: 'Save Password\?'
+    commands:
+      - tapOn: 'Not Now'
+- assertVisible: 'Feed'

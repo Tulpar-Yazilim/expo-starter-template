@@ -80,7 +80,7 @@ export const SignUpForm = ({
             testID="password-confirmation-input"
             control={control}
             name="passwordConfirmation"
-            label={translate('auth.signUp.fields.password')}
+            label={translate('auth.signUp.fields.passwordConfirmation')}
             placeholder="***"
             secureTextEntry={true}
           />

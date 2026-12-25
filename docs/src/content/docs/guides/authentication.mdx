@@ -18,47 +18,25 @@ Zustand works very well with TypeScript and can be easily used outside the React
 
 ## Authentication Store
 
-As mentioned earlier, we use Zustand to manage the authentication state of the application. The authentication store is located in `src/store/auth` and is utilized for managing the authentication state of the application.
+The store is in `src/lib/stores/auth-store.ts`:
 
 <CodeBlock file="src/lib/stores/auth-store.ts" />
 
-The store is composed of 2 states and 3 actions:
+- `token`: the access token, with the refresh token and expiry date when the API gives them. It's saved in [encrypted storage](/expo-starter-template/guides/storage/).
+- `signIn`: saves the token.
+- `signOut`: removes it. Call `performSignOut`, which clears the cached API data too, or `signOut` from `@/lib`, which asks for confirmation first.
 
-- `status`: The status of the authentication. It can be `idle`, `signOut` or `signIn`.
-
-  - `idle`: Still not sure if the user is authenticated or not (when we are fetching tokens from the storage)
-  - `signOut`: The user is not authenticated
-  - `signIn`: The user is authenticated
-
-- `useToken`: The token of the user. It is used to authenticate the user to the API. It is stored in the storage of the device and we use it to hydrate the authentication status state when the application is started.
-
-  For the Demo app `useToken` is a simple object that contains the `accessToken` and the `refreshToken`. You can add more fields if you update the `TokenType` type in `src/lib/auth/utils.ts`.
-
-- `signIn`: The function performs user sign-in. It accepts a token as a parameter, sets the token state, stores it locally, and updates the status to `signIn`.
-
-- `signOut`: The action to sign out the user. It sets the token state to `null` and removes it from the storage as well as setting the status to `signOut`.
-
-- `hydrate`: The action to hydrate the authentication status state. We call this action when the application is started to check if the user is authenticated or not. It fetches the token from the storage and sets the status to `signIn` if the token is not `null` or `signOut` if the token is `null`.
+Data about the user isn't in the store. `useUser` in `src/features/settings/api/use-user.ts` loads it from the API.
 
 ## Use Authentication store
 
-You guessed it, you only need to import the store from `@/lib` and use it in your component or even call store actions from outside React.
-
 ```tsx
-import { useAuth, hydrate } from '@/lib';
-
-hydrate(); // call this when the application is started to check if the user is authenticated or not
+import { signOut, useAuth } from '@/lib';
 
 const App = () => {
-  const status = useAuth.use.status();
-  const signOut = useAuth.use.signOut();
+  const token = useAuth.use.token();
 
-  return (
-    <View>
-      <Text>{status}</Text>
-      <Button title="Sign Out" onPress={signOut} />
-    </View>
-  );
+  return token ? <Button label="Sign Out" onPress={signOut} /> : null;
 };
 ```
 
@@ -66,6 +44,6 @@ const App = () => {
 
 Let's imagine we have a simple application that has a login navigator and a home navigator. The home navigator is only accessible if the user is authenticated, while the login navigator is accessible if the user is not authenticated.
 
-In this case, you only need to retrieve the status from the authentication store and display the appropriate navigation based on the status.
+The guards in the root layout do this. List every new route under one of them: a route that isn't listed can be opened by a deep link without signing in.
 
-<CodeBlock file="app/(app)/_layout.tsx" />
+<CodeBlock file="app/_layout.tsx" />

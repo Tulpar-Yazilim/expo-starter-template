@@ -3,29 +3,26 @@ import type React from 'react';
 import { type ReactNode } from 'react';
 import { Platform } from 'react-native';
 
-import { openLinkInBrowser, translate, type TxKeyPath } from '@/lib';
+import { openLinkInBrowser } from '@/lib';
+import { type LinkName, LINKS } from '@/lib/links';
 
 import { Item } from './item';
 
 type LinkItemProps = {
-  text: TxKeyPath;
-  url: string;
+  page: LinkName;
   icon?: ReactNode;
 };
 
-// react-native-webview has no web support, so web opens the url in a new tab
-export const LinkItem = ({
-  text,
-  url,
-  icon,
-}: LinkItemProps): React.JSX.Element =>
+// react-native-webview has no web support, so web opens the page in a new tab
+export const LinkItem = ({ page, icon }: LinkItemProps): React.JSX.Element =>
   Platform.OS === 'web' ? (
-    <Item text={text} icon={icon} onPress={() => openLinkInBrowser(url)} />
+    <Item
+      text={`settings.${page}`}
+      icon={icon}
+      onPress={() => openLinkInBrowser(LINKS[page])}
+    />
   ) : (
-    <Link
-      asChild
-      href={{ pathname: '/www', params: { url, title: translate(text) } }}
-    >
-      <Item text={text} icon={icon} />
+    <Link asChild href={{ pathname: '/www', params: { page } }}>
+      <Item text={`settings.${page}`} icon={icon} />
     </Link>
   );

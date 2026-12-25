@@ -42,6 +42,7 @@
       },
       "signInButton": "Giriş yap",
       "signUpButton": "Kayıt Ol",
+      "successMessage": "Hesabınız hazır, devam etmek için giriş yapın.",
       "title": "Hesap oluştur"
     }
   },
@@ -166,6 +167,7 @@
       "confirmMessage": "Hesabınızı silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.",
       "confirmTitle": "Silmeyi Onayla",
       "delete": "Sil",
+      "success": "Hesabınız silindi.",
       "title": "Hesabı sil"
     },
     "english": "İngilizce",

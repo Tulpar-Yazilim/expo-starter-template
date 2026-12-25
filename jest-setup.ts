@@ -34,10 +34,29 @@ jest.mock('react-native-mmkv', () => {
     },
   });
   return {
-    createMMKV: (_options?: { id?: string }) => createStorage(),
+    createMMKV: jest.fn((_options?: { id?: string }) => createStorage()),
     existsMMKV: jest.fn(),
     deleteMMKV: jest.fn(),
   };
 });
 
 jest.mock('react-native-worklets');
+
+jest.mock('expo-secure-store', () => {
+  const items = new Map<string, string>();
+  return {
+    getItem: jest.fn((key: string) => items.get(key) ?? null),
+    setItem: jest.fn((key: string, value: string) => {
+      items.set(key, value);
+    }),
+  };
+});
+
+jest.mock('expo-crypto', () => ({
+  getRandomBytes: (length: number) => new Uint8Array(length).fill(171),
+}));
+
+jest.mock('@sentry/react-native', () => ({
+  init: jest.fn(),
+  captureException: jest.fn(),
+}));

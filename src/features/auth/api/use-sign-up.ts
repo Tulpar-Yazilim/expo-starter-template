@@ -10,31 +10,13 @@ type Variables = {
 };
 
 type Response = {
-  status: string;
-  data: {
-    id: string;
-    email: string;
-    name: string;
-    provider: string;
-    uid: string;
-    allowPasswordChange: boolean;
-    createdAt: string;
-    updatedAt: string;
-    nickname?: string;
-    image?: string;
-    birthday?: string;
-  };
+  id: number;
+  email: string;
 };
 
-const signUp = async (variables: Variables) => {
-  const { data } = await client({
-    url: '/v1/users',
-    method: 'POST',
-    data: {
-      user: variables,
-    },
-  });
-
+// The demo API answers like a real one, but doesn't keep the user
+const signUp = async (variables: Variables): Promise<Response> => {
+  const { data } = await client.post<Response>('/users/add', variables);
   return data;
 };
 

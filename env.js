@@ -33,7 +33,7 @@ const isLocalBuild = LOCAL_BUILD_SCRIPT_PATTERNS.some((pattern) =>
   process.env.npm_lifecycle_script?.includes(pattern),
 );
 
-const EXPO_RUN_COMMANDS = ['expo start', 'expo run'];
+const EXPO_RUN_COMMANDS = ['expo start', 'expo run', 'eas update'];
 
 const ENVIRONMENT_DEPENDANT_SCRIPTS = [
   ...EXPO_RUN_COMMANDS,
@@ -136,6 +136,7 @@ const clientEnvSchema = z.object({
 
   // ADD YOUR CLIENT ENV VARS HERE
   API_URL: z.string().optional(),
+  SENTRY_DSN: z.string().optional(),
 });
 
 const buildTimeEnvSchema = z.object({
@@ -143,6 +144,8 @@ const buildTimeEnvSchema = z.object({
   EAS_PROJECT_ID: z.string(),
   // ADD YOUR BUILD TIME ENV VARS HERE
   SECRET_KEY: z.string().optional(),
+  SENTRY_ORG: z.string().optional(),
+  SENTRY_PROJECT: z.string().optional(),
 });
 
 /**
@@ -159,6 +162,7 @@ const _clientEnv = {
 
   // ADD YOUR ENV VARS HERE TOO
   API_URL: parseString(process.env.API_URL),
+  SENTRY_DSN: parseString(process.env.SENTRY_DSN),
 };
 
 /**
@@ -169,6 +173,8 @@ const _buildTimeEnv = {
   EAS_PROJECT_ID,
   // ADD YOUR ENV VARS HERE TOO
   SECRET_KEY: parseString(process.env.SECRET_KEY),
+  SENTRY_ORG: parseString(process.env.SENTRY_ORG),
+  SENTRY_PROJECT: parseString(process.env.SENTRY_PROJECT),
 };
 
 /**

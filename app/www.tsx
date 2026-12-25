@@ -5,21 +5,25 @@ import { WebView } from 'react-native-webview';
 
 import { Text } from '@/components/ui';
 import { translate } from '@/lib';
+import { isLinkName, LINKS } from '@/lib/links';
 
+/**
+ * Shows one of the app's own pages. It takes a name rather than an address, as
+ * any website or app can open this screen through the app's scheme.
+ */
 export default function WWW() {
   const router = useRouter();
-  const { url, title } = useLocalSearchParams();
+  const { page } = useLocalSearchParams();
   const navigation = useNavigation();
+  const name = isLinkName(page) ? page : undefined;
 
   useEffect(() => {
-    if (title) {
-      navigation.setOptions({
-        title,
-      });
+    if (name) {
+      navigation.setOptions({ title: translate(`settings.${name}`) });
     }
-  }, [navigation, title]);
+  }, [navigation, name]);
 
-  if (!url || typeof url !== 'string') {
+  if (!name) {
     return (
       <View className="flex-1 items-center justify-center bg-white">
         <Text className="text-lg text-red-500">
@@ -32,7 +36,7 @@ export default function WWW() {
   return (
     <View className="flex-1 bg-white">
       <WebView
-        source={{ uri: url }}
+        source={{ uri: LINKS[name] }}
         className="flex-1"
         onError={() => router.back()}
       />

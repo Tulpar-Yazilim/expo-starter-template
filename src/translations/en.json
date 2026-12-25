@@ -42,6 +42,7 @@
       },
       "signInButton": "Sign in",
       "signUpButton": "Sign Up",
+      "successMessage": "Your account is ready, sign in to continue.",
       "title": "Create an account"
     }
   },
@@ -166,6 +167,7 @@
       "confirmMessage": "Are you sure you want to delete your account? This action cannot be undone.",
       "confirmTitle": "Confirm Delete",
       "delete": "Delete",
+      "success": "Your account has been deleted.",
       "title": "Delete account"
     },
     "english": "English",

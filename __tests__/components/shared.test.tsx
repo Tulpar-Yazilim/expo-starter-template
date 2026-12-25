@@ -1,3 +1,5 @@
+import { captureException } from '@sentry/react-native';
+
 import { ErrorBoundary } from '@/components/error-boundary';
 import { LanguageSwitcher } from '@/components/language-switcher';
 import { SubShell } from '@/components/sub-shell';
@@ -45,9 +47,11 @@ it('RowGroup rows are buttons only when they do something', async () => {
   expect(onPress).toHaveBeenCalled();
 });
 
-it('ErrorBoundary offers a retry', async () => {
+it('ErrorBoundary reports the error and offers a retry', async () => {
   const retry = jest.fn().mockResolvedValue(undefined);
-  await render(<ErrorBoundary error={new Error('x')} retry={retry} />);
+  const error = new Error('x');
+  await render(<ErrorBoundary error={error} retry={retry} />);
+  expect(captureException).toHaveBeenCalledWith(error);
   await fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
   expect(retry).toHaveBeenCalled();
 });

@@ -7,6 +7,7 @@ import {
 import { useAuth } from '@/lib';
 import { Env } from '@/lib/env';
 
+import { noStore } from './client';
 import { toCamelCase } from './utils';
 
 // Adapt these to your API.
@@ -32,6 +33,7 @@ export type RetriableConfig = InternalAxiosRequestConfig & {
 // Its own client: a refused refresh must not trigger another refresh.
 export const refreshClient = createAxiosInstance({
   baseURL: Env.API_URL,
+  headers: noStore,
   timeout: 30_000,
 });
 

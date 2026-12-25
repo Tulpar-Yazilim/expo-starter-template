@@ -1,4 +1,4 @@
-import { createMMKV } from 'react-native-mmkv';
+import { createMMKV, type MMKV } from 'react-native-mmkv';
 import { type StateStorage } from 'zustand/middleware/persist';
 
 export const storage = createMMKV();
@@ -16,15 +16,15 @@ export async function removeItem(key: string) {
   storage.remove(key);
 }
 
-export const mmkvStorage: StateStorage = {
-  getItem: (name: string) => {
-    const value = storage.getString(name);
-    return value ?? null;
-  },
+export const toStateStorage = (mmkv: MMKV): StateStorage => ({
+  getItem: (name: string) => mmkv.getString(name) ?? null,
   setItem: (name: string, value: string) => {
-    storage.set(name, value);
+    mmkv.set(name, value);
   },
   removeItem: (name: string) => {
-    storage.remove(name);
+    mmkv.remove(name);
   },
-};
+});
+
+/** Not encrypted: preferences only. Secrets go to `secureStateStorage`. */
+export const mmkvStorage = toStateStorage(storage);

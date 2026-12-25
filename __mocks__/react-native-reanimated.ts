@@ -55,6 +55,8 @@ const AnimatedObj = {
 export default AnimatedObj;
 
 module.exports = {
+  // Without it the default import is this whole object, which has no View
+  __esModule: true,
   default: AnimatedObj,
   Animated: AnimatedObj,
   ScrollView: AnimatedScrollView,
