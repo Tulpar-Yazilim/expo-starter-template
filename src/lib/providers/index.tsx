@@ -5,7 +5,10 @@ import { StyleSheet } from 'react-native';
 import FlashMessage from 'react-native-flash-message';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import {
+  SafeAreaProvider,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 
 import { APIProvider } from '../providers/api-provider';
 import { AuthProvider, useAuthProvider } from '../providers/auth-provider';
@@ -25,6 +28,12 @@ export {
   useImageViewer,
 };
 
+/** The library leaves no room for the status bar on Android. */
+function TopMessage(): ReactNode {
+  const { top } = useSafeAreaInsets();
+  return <FlashMessage position="top" statusBarHeight={top} />;
+}
+
 export function Providers({ children }: Readonly<{ children: ReactNode }>) {
   const theme = useThemeConfig();
 
@@ -42,7 +51,7 @@ export function Providers({ children }: Readonly<{ children: ReactNode }>) {
                   <ImageViewerProvider>
                     <BottomSheetModalProvider>
                       {children}
-                      <FlashMessage position="top" />
+                      <TopMessage />
                     </BottomSheetModalProvider>
                   </ImageViewerProvider>
                 </NotificationProvider>

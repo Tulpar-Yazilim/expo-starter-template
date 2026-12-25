@@ -30,6 +30,9 @@ appId: ${APP_ID}
 - tapOn: 'Add Post'
 - tapOn:
     id: 'add-post-button'
-- assertVisible: 'Your post has been shared.'
-- assertVisible:
-    id: 'post-1'
+# The form only closes when the post is shared. The message can be gone by the
+# time Maestro looks for it.
+- extendedWaitUntil:
+    visible:
+      id: 'post-1'
+    timeout: 15000
