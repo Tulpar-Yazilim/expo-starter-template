@@ -29,7 +29,14 @@ jobs:
 
     steps:
       - name: 📦 Download EAS APK
-        run: wget ${{ github.event.inputs.apk-url }} -O ./app-release.apk
+        env:
+          APK_URL: ${{ github.event.inputs.apk-url }}
+        run: |
+          if ! [[ "$APK_URL" =~ ^https:// ]]; then
+            echo "❌ The APK URL must start with https://"
+            exit 1
+          fi
+          wget -O ./app-release.apk -- "$APK_URL"
 
       - name: Upload Test APK
         uses: actions/upload-artifact@v4
