@@ -1,8 +1,8 @@
 import type React from 'react';
-import { Alert } from 'react-native';
 import { showMessage } from 'react-native-flash-message';
 
 import { errorDescription, performSignOut, translate } from '@/lib';
+import { confirmDestructive } from '@/lib/confirm';
 
 import { useDeleteUser, useUser } from '../api/use-user';
 import { Item } from './item';
@@ -33,20 +33,14 @@ export const DeleteAccountItem = ({
     return null;
   }
 
-  const confirmDelete = (): void => {
-    Alert.alert(
-      translate('settings.deleteAccount.confirmTitle'),
-      translate('settings.deleteAccount.confirmMessage'),
-      [
-        { text: translate('settings.deleteAccount.cancel'), style: 'cancel' },
-        {
-          text: translate('settings.deleteAccount.delete'),
-          style: 'destructive',
-          onPress: () => deleteUser(user.id),
-        },
-      ],
-    );
-  };
+  const confirmDelete = (): void =>
+    confirmDestructive({
+      title: translate('settings.deleteAccount.confirmTitle'),
+      message: translate('settings.deleteAccount.confirmMessage'),
+      cancelLabel: translate('settings.deleteAccount.cancel'),
+      confirmLabel: translate('settings.deleteAccount.delete'),
+      onConfirm: () => deleteUser(user.id),
+    });
 
   return (
     <Item

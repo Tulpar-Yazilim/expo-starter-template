@@ -120,6 +120,8 @@ The client sends keys in `snake_case` and returns them in `camelCase`. If your A
 
 A 401 renews the session once and repeats the request (`src/api/common/token-refresh.ts`; adapt the refresh path there). Only a refused refresh token signs the user out.
 
+On web the session is an `httpOnly` cookie and no token is saved; the docs' authentication guide lists what the API needs. `Alert` does nothing on web, so confirm with `confirmDestructive` from `@/lib/confirm`.
+
 ### Styling
 
 **NativeWind** (Tailwind for React Native). Use `className` props on components. Colors and fonts come from `tailwind.config.js` — do not use hardcoded values. Import primitive components from `@/components/ui` rather than React Native directly.
