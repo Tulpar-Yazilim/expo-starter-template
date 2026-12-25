@@ -167,7 +167,9 @@ jobs:
         run: |
           pnpm build:${{ env.ENV }}:${{ inputs.platform }} --non-interactive --no-wait --message "Build ${{ env.ENV }} for ${{ inputs.platform }}" --local
           if [ "${{ inputs.platform }}" = "android" ]; then
-            ls -1 ./*.aab > path.txt
+            # Development builds are an .apk, the others an .aab
+            find . -maxdepth 1 \( -name '*.aab' -o -name '*.apk' \) > path.txt
+            [ -s path.txt ]
           elif [ "${{ inputs.platform }}" = "ios" ]; then
             ls -1 ./*.ipa > path.txt
           fi
@@ -182,7 +184,8 @@ jobs:
             *.ipa
 
       - name: 📱 Submit ${{ inputs.platform }} app to the store
-        if: inputs.auto-submit
+        # Development builds go to devices, not to a store
+        if: inputs.auto-submit && env.ENV != 'development'
         run: pnpm submit:${{ env.ENV }}:mobile --platform=${{ inputs.platform }} --path=$(cat path.txt) --no-wait --non-interactive
 
       - name: 📦 Push changes to repository

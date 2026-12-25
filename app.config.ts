@@ -19,6 +19,16 @@ const appIconBadgeConfig: AppIconBadgeConfig = {
   ],
 };
 
+const sentryPlugin: NonNullable<ExpoConfig['plugins']> =
+  Env.SENTRY_ORG && Env.SENTRY_PROJECT
+    ? [
+        [
+          '@sentry/react-native/expo',
+          { organization: Env.SENTRY_ORG, project: Env.SENTRY_PROJECT },
+        ],
+      ]
+    : [];
+
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: Env.NAME,
@@ -30,10 +40,13 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   orientation: 'portrait',
   icon: './assets/icon.png',
   userInterfaceStyle: 'automatic',
-  updates: {
-    fallbackToCacheTimeout: 0,
-    url: `https://u.expo.dev/${Env.EAS_PROJECT_ID}`,
-  },
+  // A new project has no EAS project to get updates from yet
+  updates: Env.EAS_PROJECT_ID
+    ? {
+        fallbackToCacheTimeout: 0,
+        url: `https://u.expo.dev/${Env.EAS_PROJECT_ID}`,
+      }
+    : { enabled: false },
   runtimeVersion: {
     policy: 'appVersion',
   },
@@ -98,11 +111,14 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ],
     'expo-dev-client',
     'expo-localization',
+    ['expo-secure-store', { faceIDPermission: false }],
     // The sitemap lists every route, keep it out of production
     ['expo-router', { sitemap: Env.APP_ENV !== 'production' }],
     'expo-status-bar',
     ['app-icon-badge', appIconBadgeConfig],
     ['react-native-edge-to-edge'],
+    // Uploads source maps, which needs a Sentry project and SENTRY_AUTH_TOKEN
+    ...sentryPlugin,
   ],
   extra: {
     ...ClientEnv,

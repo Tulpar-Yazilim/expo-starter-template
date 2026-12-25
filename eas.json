@@ -5,6 +5,7 @@
   },
   "build": {
     "production": {
+      "environment": "production",
       "autoIncrement": true,
       "channel": "production",
       "distribution": "store",
@@ -24,6 +25,7 @@
       }
     },
     "staging": {
+      "environment": "preview",
       "autoIncrement": true,
       "channel": "staging",
       "distribution": "store",
@@ -42,6 +44,7 @@
       }
     },
     "qa": {
+      "environment": "preview",
       "autoIncrement": true,
       "channel": "qa",
       "distribution": "store",
@@ -60,14 +63,15 @@
       }
     },
     "development": {
+      "environment": "development",
       "autoIncrement": true,
       "developmentClient": true,
-      "distribution": "store",
+      "distribution": "internal",
       "ios": {
         "image": "latest"
       },
       "android": {
-        "buildType": "app-bundle",
+        "buildType": "apk",
         "image": "latest"
       },
       "env": {
@@ -93,14 +97,6 @@
       }
     },
     "qa": {
-      "ios": {
-        "ascAppId": "677622334455"
-      },
-      "android": {
-        "releaseStatus": "draft"
-      }
-    },
-    "development": {
       "ios": {
         "ascAppId": "677622334455"
       },

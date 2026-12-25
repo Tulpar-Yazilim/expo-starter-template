@@ -6,16 +6,18 @@ To use Expo Application Services (EAS) to build and upload your app to the App S
 
 ### Building with EAS
 
-You will need to upload each environment file as a **file-type** EAS secret:
+You will need to upload each environment file as a **file** variable to the EAS environment its build profile uses (`environment` in `eas.json`):
 
 - For the Development environment:
-  - `eas secret:create --scope project --name ENVIRONMENT_FILE_DEVELOPMENT --value .env.development --type file`
+  - `eas env:set development --name ENVIRONMENT_FILE_DEVELOPMENT --value .env.development --type file --visibility secret`
 - For the QA environment:
-  - `eas secret:create --scope project --name ENVIRONMENT_FILE_QA --value .env.qa --type file`
+  - `eas env:set preview --name ENVIRONMENT_FILE_QA --value .env.qa --type file --visibility secret`
 - For the Staging environment:
-  - `eas secret:create --scope project --name ENVIRONMENT_FILE_STAGING --value .env.staging --type file`
+  - `eas env:set preview --name ENVIRONMENT_FILE_STAGING --value .env.staging --type file --visibility secret`
 - For the Production environment:
-  - `eas secret:create --scope project --name ENVIRONMENT_FILE_PRODUCTION --value .env.production --type file`
+  - `eas env:set production --name ENVIRONMENT_FILE_PRODUCTION --value .env.production --type file --visibility secret`
+
+The production profile signs Android builds with a local keystore: it needs a `credentials.json` (`eas credentials` can download one). Remove `"credentialsSource": "local"` from `eas.json` to let EAS keep the keystore.
 
 Then, there are two ways to start a build process using EAS:
 
@@ -51,7 +53,17 @@ You can also run a local build by executing the following commands:
 
 The only prerequisite is to have the corresponding environment file in the root folder of the project (`.env.development`, `.env.qa`, `.env.staging` or `.env.production`).
 
+## Updates without a store release
+
+Changes to JavaScript and images can reach installed apps without a new build:
+
+- `pnpm update:qa`, `pnpm update:staging` or `pnpm update:production`
+
+The app downloads the update when it starts and uses it the next time it starts. An update only reaches builds with the same version in `package.json`, so raise the version whenever you add or update a native package, and make a new build.
+
 ## Application Distribution Process
+
+Development builds aren't sent to the stores. Install them from the link EAS gives you; iOS devices have to be registered first with `eas device:create`.
 
 ### Submit to the Google Play Store
 
@@ -61,8 +73,6 @@ To submit an app to the Google Play Store, follow the steps in the [Uploading a 
 
 Once you've completed the guide, you'll be able to submit your EAS builds to the Google Play Store using the following commands:
 
-- For the Development environment:
-  - `pnpm submit:development:mobile --platform android`
 - For the QA environment:
   - `pnpm submit:qa:mobile --platform android`
 - For the Staging environment:
@@ -72,16 +82,7 @@ Once you've completed the guide, you'll be able to submit your EAS builds to the
 
 ### Submit to the App Store
 
-First, ensure your credentials are configured correctly in EAS. Do this by running the following commands in your terminal:
-
-- For the Development environment:
-  - `pnpm credentials:development:ios`
-- For the QA environment:
-  - `pnpm credentials:qa:ios`
-- For the Staging environment:
-  - `pnpm credentials:staging:ios`
-- For the Production environment:
-  - `pnpm credentials:production:ios`
+First, ensure your credentials are configured correctly in EAS. Do this by running `pnpm credentials:ios` and selecting the build profile.
 
 Follow the prompts to authenticate and select your Apple Developer account.
 
@@ -95,8 +96,6 @@ To generate a new App Store Connect API Key, ensure your user has the necessary 
 
 Once you've configured the credentials in EAS, you'll be able to submit your builds to the App Store using the following commands:
 
-- For the Development environment:
-  - `pnpm submit:development:mobile --platform ios`
 - For the QA environment:
   - `pnpm submit:qa:mobile --platform ios`
 - For the Staging environment:
