@@ -1,7 +1,7 @@
 <!---
 ❌❌❌
 WARNING!!!
-Make sure the base repository is `Tulpar-Yazilim/expo-starter-template` BEFORE creating the Pull Request.
+Check the base repository BEFORE creating the Pull Request: in a fork, GitHub suggests the original one.
 ❌❌❌
 -->
 
