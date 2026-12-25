@@ -52,7 +52,6 @@ env:
     .github/workflows/deploy-docs.yml
     .github/workflows/new-template-version.yml
     .github/workflows/upstream-to-pr.yml
-    .github/workflows/sync-with-upstream.yml
     README-project.md
 
 jobs:

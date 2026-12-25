@@ -47,7 +47,6 @@ const removeUnrelatedFiles = () => {
     '.github/workflows/deploy-cli.yml',
     '.github/workflows/deploy-docs.yml',
     '.github/workflows/new-template-version.yml',
-    '.github/workflows/sync-with-upstream.yml',
   ]);
 };
 
