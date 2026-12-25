@@ -85,7 +85,7 @@ const BUNDLE_ID = 'com.expostarter'; // ios bundle id
 const PACKAGE = 'com.expostarter'; // android package name
 const NAME = 'ExpoApp'; // app name
 const EXPO_ACCOUNT_OWNER = 'rsdevs'; // expo account owner
-const EAS_PROJECT_ID = '72fdf440-59f1-493d-96e3-4afad8d7a045'; // eas project id
+const EAS_PROJECT_ID = ''; // eas project id, from "eas init"; updates are off without it
 const SCHEME = 'ExpoApp'; // app scheme
 
 /**
