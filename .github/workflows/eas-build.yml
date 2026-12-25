@@ -125,6 +125,8 @@ jobs:
         with:
           fetch-depth: 0
           token: ${{ secrets.NEW_VERSION_NUMBER_PAT }}
+          # Installed packages could read a token that is kept in .git/config
+          persist-credentials: false
 
       - name: 📦 Setup Node + PNPM + install deps
         uses: ./.github/actions/setup-node-pnpm-install
@@ -190,5 +192,8 @@ jobs:
 
       - name: 📦 Push changes to repository
         if: inputs.new-version
+        env:
+          GH_TOKEN: ${{ secrets.NEW_VERSION_NUMBER_PAT }}
         run: |
+          gh auth setup-git
           git push || echo "Skipping push: version was already updated."

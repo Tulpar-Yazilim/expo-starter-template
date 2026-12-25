@@ -50,6 +50,8 @@ jobs:
         with:
           fetch-depth: 0
           token: ${{ secrets.GH_TOKEN }}
+          # Installed packages could read a token that is kept in .git/config
+          persist-credentials: false
       - name: 📝 Git User Setup
         run: |
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -76,5 +78,8 @@ jobs:
           cd cli
           pnpm publish --no-git-checks --tag ${{ env.RELEASE_TAG }}
       - name: 🔗 Push changes to repository
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
         run: |
+          gh auth setup-git
           git push origin && git push --tags
