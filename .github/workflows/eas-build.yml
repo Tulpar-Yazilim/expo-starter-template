@@ -87,11 +87,11 @@ jobs:
     # The bot commits versions, git hooks are for developers
     env:
       HUSKY: 0
-    environment: ${{ github.ref_name == 'main' && 'production' || github.ref_name == 'staging' && 'staging' || github.ref_name == 'qa' && 'qa' || github.ref_name == 'development' && 'development' }}
+    environment: ${{ (github.ref_name == 'main' || github.ref_name == 'master') && 'production' || github.ref_name == 'staging' && 'staging' || github.ref_name == 'qa' && 'qa' || github.ref_name == 'development' && 'development' }}
     steps:
       - name: Set environment variable
         run: |
-          if [[ "$GITHUB_REF_NAME" == "main" ]]; then
+          if [[ "$GITHUB_REF_NAME" == "main" || "$GITHUB_REF_NAME" == "master" ]]; then
             echo "ENV=production" >> $GITHUB_ENV
           elif [[ "$GITHUB_REF_NAME" == "staging" ]]; then
             echo "ENV=staging" >> $GITHUB_ENV
@@ -100,7 +100,7 @@ jobs:
           elif [[ "$GITHUB_REF_NAME" == "development" ]]; then
             echo "ENV=development" >> $GITHUB_ENV
           else
-            echo "Invalid branch: $GITHUB_REF_NAME. You can only build for main, staging, qa or development branches."
+            echo "Invalid branch: $GITHUB_REF_NAME. You can only build for main, master, staging, qa or development branches."
             exit 1
           fi
       - name: Check if all required secrets exist

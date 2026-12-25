@@ -39,6 +39,7 @@ const showMoreDetails = (projectName) => {
     `   \`cd ${projectName}\` \n`,
     '   iOS     :  `pnpm ios` \n',
     '   Android :  `pnpm android` \n\n',
+    '☁️  Before the first EAS build, follow "Before the first build" in README.md \n\n',
     '📚 Template Documentation: https://tulpar-yazilim.github.io/expo-starter-template'
   );
 };

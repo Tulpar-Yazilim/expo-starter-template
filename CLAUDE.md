@@ -42,7 +42,7 @@ pnpm prebuild:development
 
 ## Environment Setup
 
-The project uses `.env.<environment>` files (`.env.development`, `.env.qa`, `.env.staging`, `.env.production`). These are **not committed**. Required variables are validated by Zod in `env.js` at build/run time.
+The project uses `.env.<environment>` files (`.env.development`, `.env.qa`, `.env.staging`, `.env.production`). Only `.env.development` is committed, with the demo API; it must not hold secrets. Required variables are validated by Zod in `env.js` at build/run time.
 
 - **`env.js`** (root) — loads dotenv, validates, and exports `Env` (build-time) and `ClientEnv` (runtime). Import at build level only (used in `app.config.ts`).
 - **`src/lib/env.js`** — exposes typed client env variables to the app source. Import via `@env` alias: `import Env from '@env'`.

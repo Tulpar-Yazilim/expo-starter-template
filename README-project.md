@@ -41,6 +41,16 @@ To build your app locally you can run any of the build scripts with --local.
 
 `pnpm build:development:ios --local`
 
+The app starts against a demo API, sign in with `emilys` / `emilyspass`. Set your own `API_URL` in `.env.development`.
+
+## ☁️ Before the first build
+
+1. In `env.js`, check `BUNDLE_ID` and `PACKAGE` (they can't change once the app is in a store) and set `EXPO_ACCOUNT_OWNER`.
+2. Run `npx eas-cli@latest init` and put the project ID it gives you in `EAS_PROJECT_ID` in `env.js`.
+3. In `eas.json`, replace the sample `ascAppId` values with your App Store Connect app ID.
+4. Create `.env.qa`, `.env.staging` and `.env.production` from `.env.sample`. Git ignores them; [EAS.md](/EAS.md) explains how to upload them.
+5. To get a pull request when the template has a new release, add the `UPDATE_FROM_TEMPLATE_PAT` secret described in `.github/workflows/sync-with-template.yml`.
+
 ## ✍️ Documentation
 
 - [Rules and Conventions](https://tulpar-yazilim.github.io/expo-starter-template/getting-started/rules-and-conventions/)

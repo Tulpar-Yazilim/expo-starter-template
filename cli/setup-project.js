@@ -12,6 +12,16 @@ const ProjectFilesManager = require('./project-files-manager.js');
  */
 let projectFilesManager;
 
+/**
+ * Letters and digits only: Android refuses "-" in a package name, iOS refuses
+ * "_" in a bundle id and a URL scheme allows no "_".
+ * @param {string} projectName
+ */
+const toAppId = (projectName) =>
+  projectName.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+const TEMPLATE_APP_ID = /com\.(expostarter|expoapp)/g;
+
 const initializeProjectRepository = async (projectName) => {
   await execShellCommand(`cd ${projectName} && git init && cd ..`);
 };
@@ -32,16 +42,38 @@ const removeUnrelatedFiles = () => {
     'docs',
     'cli',
     'LICENSE',
+    '__tests__/cli',
+    // These release the template itself
+    '.github/workflows/deploy-cli.yml',
+    '.github/workflows/deploy-docs.yml',
+    '.github/workflows/new-template-version.yml',
+    '.github/workflows/sync-with-upstream.yml',
   ]);
 };
 
+// GitHub only runs what is in .github/workflows
+const enableProjectWorkflows = () => {
+  projectFilesManager.renameFiles([
+    {
+      oldFileName: '.github/project-workflows/sync-with-template.yml',
+      newFileName: '.github/workflows/sync-with-template.yml',
+    },
+  ]);
+  projectFilesManager.removeFiles(['.github/project-workflows']);
+};
+
 // Update package.json infos, name and set version to 0.0.1 + add initial version to rsMetadata
-const updatePackageJson = async (projectName) => {
+const updatePackageJson = (projectName, release) => {
   const packageJsonPath =
     projectFilesManager.getAbsoluteFilePath('package.json');
 
   const packageJson = fs.readJsonSync(packageJsonPath);
-  packageJson.rsMetadata = { templateVersion: packageJson.version };
+  // The release that was cloned; package.json may lag behind its tag
+  packageJson.rsMetadata = {
+    templateVersion: /^v\d/.test(release)
+      ? release.slice(1)
+      : packageJson.version,
+  };
   packageJson.version = '0.0.1';
   packageJson.name = projectName?.toLowerCase();
   packageJson.repository = {
@@ -57,18 +89,30 @@ const updatePackageJson = async (projectName) => {
   fs.writeJsonSync(packageJsonPath, packageJson, { spaces: 2 });
 };
 
-const updateProjectConfig = async (projectName) => {
+const updateProjectConfig = (projectName) => {
+  const appId = toAppId(projectName);
+  const appIdReplacement = {
+    searchValue: TEMPLATE_APP_ID,
+    replaceValue: `com.${appId}`,
+  };
+
   projectFilesManager.replaceFilesContent([
     {
       fileName: 'env.js',
       replacements: [
+        appIdReplacement,
         {
-          searchValue: /ExpoApp/gi,
-          replaceValue: projectName,
+          searchValue: "SCHEME = 'ExpoApp'",
+          replaceValue: `SCHEME = '${appId}'`,
         },
         {
-          searchValue: /com.expoapp/gi,
-          replaceValue: `com.${projectName.toLowerCase()}`,
+          searchValue: /ExpoApp/g,
+          replaceValue: projectName,
+        },
+        // Builds would otherwise go to the template's EAS project
+        {
+          searchValue: /EAS_PROJECT_ID = '[^']*'/,
+          replaceValue: "EAS_PROJECT_ID = ''",
         },
         {
           searchValue: /rsdevs/gi,
@@ -85,6 +129,12 @@ const updateProjectConfig = async (projectName) => {
         },
       ],
     },
+    ...[
+      'package.json',
+      '.github/workflows/e2e-android.yml',
+      '.github/workflows/e2e-android-maestro.yml',
+      '.github/workflows/e2e-android-eas-build.yml',
+    ].map((fileName) => ({ fileName, replacements: [appIdReplacement] })),
   ]);
 };
 
@@ -109,7 +159,7 @@ const updateProjectReadme = (projectName) => {
   ]);
 };
 
-const setupProject = async (projectName) => {
+const setupProject = async (projectName, release) => {
   consola.start(`Clean up and setup your project 🧹`);
 
   const projectRoot = path.resolve(process.cwd(), projectName);
@@ -118,7 +168,8 @@ const setupProject = async (projectName) => {
   try {
     removeUnrelatedFiles();
     await initializeProjectRepository(projectName);
-    updatePackageJson(projectName);
+    enableProjectWorkflows();
+    updatePackageJson(projectName, release);
     updateProjectConfig(projectName);
     updateProjectReadme(projectName);
     consola.success(`Clean up and setup your project 🧹`);
