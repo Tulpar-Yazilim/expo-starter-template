@@ -5,6 +5,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { translate } from '@/lib/i18n';
 import { queryClient } from '@/lib/providers/api-provider';
 import { secureStateStorage } from '@/lib/secure-storage';
+import { storage } from '@/lib/storage';
 
 import { createSelectors } from '../utils';
 
@@ -23,6 +24,9 @@ interface AuthState {
   signIn: (state: TokenState) => void;
   signOut: () => void;
 }
+
+// Earlier versions kept the token here, unencrypted
+storage.remove('auth-store');
 
 const _useAuth = create<AuthState>()(
   persist(
