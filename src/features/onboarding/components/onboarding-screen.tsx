@@ -1,11 +1,12 @@
 import { useRouter } from 'expo-router';
 import { useColorScheme } from 'nativewind';
-import { ScrollView, useWindowDimensions } from 'react-native';
+import { ScrollView } from 'react-native';
 
 import { LanguageSwitcher } from '@/components/language-switcher';
 import {
   Button,
   FocusAwareStatusBar,
+  Image,
   SafeAreaView,
   Text,
   View,
@@ -15,8 +16,6 @@ import type { IoniconsIconName } from '@/components/ui/icon';
 import { Icon } from '@/components/ui/icon';
 import { translate } from '@/lib';
 import { useIsFirstTime } from '@/lib/hooks';
-
-import { Cover } from './cover';
 
 function FeatureRow({ icon, text }: { icon: IoniconsIconName; text: string }) {
   const { colorScheme } = useColorScheme();
@@ -36,10 +35,6 @@ function FeatureRow({ icon, text }: { icon: IoniconsIconName; text: string }) {
 export function OnboardingScreen() {
   const [, setIsFirstTime] = useIsFirstTime();
   const router = useRouter();
-  const { width } = useWindowDimensions();
-
-  // Cover viewBox is 360x310 — preserve aspect ratio at screen width
-  const coverHeight = Math.round((width * 310) / 360);
 
   const handleContinue = () => {
     setIsFirstTime(false);
@@ -57,11 +52,12 @@ export function OnboardingScreen() {
         showsVerticalScrollIndicator={false}
         showsHorizontalScrollIndicator={false}
       >
-        <Cover width={width} height={coverHeight} />
+        {/* The splash logo, so a new app's own logo shows here too */}
+        <Image source="SplashIcon" placeholder={null} className="h-80 w-full" />
 
         <View className="flex-1 rounded-t-3xl bg-white px-4 dark:bg-charcoal-900">
           <View className="mb-1 items-center pt-4">
-            <Text className="text-4xl font-bold text-cyan-600 dark:text-white">
+            <Text className="text-center text-4xl font-bold text-cyan-600 dark:text-white">
               {translate('onboarding.title')}
             </Text>
             <View className="mt-2 h-1 w-16 rounded-full bg-cyan-600 dark:bg-white" />
@@ -73,19 +69,19 @@ export function OnboardingScreen() {
 
           <View className="mt-4 gap-2">
             <FeatureRow
-              icon="calendar-outline"
+              icon="rocket-outline"
               text={translate('onboarding.features.production_ready')}
             />
             <FeatureRow
-              icon="people-outline"
+              icon="code-slash-outline"
               text={translate('onboarding.features.developer_experience')}
             />
             <FeatureRow
-              icon="storefront-outline"
+              icon="leaf-outline"
               text={translate('onboarding.features.minimal_code')}
             />
             <FeatureRow
-              icon="bar-chart-outline"
+              icon="cube-outline"
               text={translate('onboarding.features.well_maintained_libraries')}
             />
           </View>

@@ -3,5 +3,33 @@ appId: ${APP_ID}
 - launchApp
 - runFlow: ../utils/onboarding-and-login.yaml
 - assertVisible: 'Feed'
+# Detail
+- extendedWaitUntil:
+    visible:
+      id: 'post-1'
+    timeout: 15000
+- tapOn:
+    id: 'post-1'
+- extendedWaitUntil:
+    visible: 'crime'
+    timeout: 15000
+- tapOn:
+    id: 'circle-back-button'
+# Form
 - tapOn: 'Create'
 - assertVisible: 'Add Post'
+- tapOn:
+    id: 'add-post-button'
+- assertVisible: 'Title is required'
+- tapOn:
+    id: 'post-title-input'
+- inputText: 'Hello'
+- tapOn:
+    id: 'post-body-input'
+- inputText: 'From Maestro'
+- tapOn: 'Add Post'
+- tapOn:
+    id: 'add-post-button'
+- assertVisible: 'Your post has been shared.'
+- assertVisible:
+    id: 'post-1'

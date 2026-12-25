@@ -74,7 +74,21 @@ Now that we have created our custom hook, we can use it in our app to login app.
 2. Import and use the useLogin hook we created earlier to login app.
 3. Use the fetched data to display a logged in user.
 
-<CodeBlock file="app/(app)/index.tsx" />
+<CodeBlock file="app/sign-in.tsx" />
+
+:::note
+The client sends keys in `snake_case` and returns them in `camelCase`. If your API uses `camelCase`, remove `toSnakeCase` from `src/api/common/interceptors.ts`.
+:::
+
+### A paged list
+
+`src/features/feed` has a list, a detail screen and a form to copy from. The list loads its pages with `useCursorPages`:
+
+<CodeBlock file="src/features/feed/api/use-posts.ts" />
+
+The screen shows a skeleton while loading, an error with a retry when that fails, and only then an empty state:
+
+<CodeBlock file="src/features/feed/components/feed-screen.tsx" />
 
 ## Create API Hooks with Vs Code Snippets
 
