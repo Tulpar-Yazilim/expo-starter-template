@@ -22,6 +22,7 @@ Agreed on 26 December 2026. The team mostly uses Claude Code.
 
 ## Left out
 
+- **The `prompts/` folder:** deleted. The rules and skills cover tests, screens and Expo Doctor, and its texts still named an `icons` folder that isn't used.
 - **The `mobile-app-ui-design` skill:** its repository has no licence file, and it tells the assistant to recommend the author's other package.
 - **The `expo-mcp` package:** it takes screenshots too, but behind an unstable flag and an Expo account. Maestro does it without either.
 - **Automatic AI review of pull requests:** needs a paid key, so each project decides.
