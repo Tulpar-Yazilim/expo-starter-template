@@ -35,6 +35,21 @@ const installDependencies = async (projectName) => {
   });
 };
 
+// Optional: a project without the plugins works the same
+const installAiTools = async (projectName) => {
+  consola.start('Installing the Claude Code plugins 🤖');
+  try {
+    const output = await execShellCommand(
+      `cd ${projectName} && node scripts/setup-ai.js`,
+    );
+    consola.success(output.trim());
+  } catch {
+    consola.warn(
+      'The Claude Code plugins were not installed. Run "pnpm setup:ai" in the project to try again.',
+    );
+  }
+};
+
 const removeUnrelatedFiles = () => {
   projectFilesManager.removeFiles([
     '.git',
@@ -181,4 +196,5 @@ const setupProject = async (projectName, release) => {
 module.exports = {
   setupProject,
   installDependencies,
+  installAiTools,
 };

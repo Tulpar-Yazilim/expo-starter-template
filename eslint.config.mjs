@@ -153,6 +153,62 @@ export default defineConfig([
     },
   },
   {
+    // Screens are built from the shared UI; "UI Rules" in AGENTS.md says why.
+    files: ['app/**/*.tsx', 'src/features/**/*.tsx'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: 'react-native',
+              importNames: [
+                'ActivityIndicator',
+                'Button',
+                'FlatList',
+                'Image',
+                'Modal',
+                'Pressable',
+                'SafeAreaView',
+                'ScrollView',
+                'StyleSheet',
+                'Switch',
+                'Text',
+                'TextInput',
+                'TouchableOpacity',
+                'View',
+              ],
+              message:
+                'Use the component from @/components/ui (List for FlatList, Input for TextInput) and className for styles.',
+            },
+            ...['@shopify/flash-list', 'expo-image'].map((name) => ({
+              name,
+              message: 'Use List or Image from @/components/ui.',
+            })),
+          ],
+          patterns: [
+            {
+              group: ['@expo/vector-icons', '@expo/vector-icons/*'],
+              message: 'Use Icon from @/components/ui.',
+            },
+            {
+              group: ['@gorhom/bottom-sheet'],
+              message: 'Use Modal and useModal from @/components/ui.',
+            },
+          ],
+        },
+      ],
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'Literal[value=/^#[0-9a-f]{3,8}$|-\\[#/i]',
+          message:
+            'Use a color from src/components/ui/colors.ts, as a class or through colors.',
+        },
+      ],
+    },
+  },
+  {
     files: ['src/translations/*.json'],
     plugins: { 'i18n-json': i18nJsonPlugin },
     processor: {

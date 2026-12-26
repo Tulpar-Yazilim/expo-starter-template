@@ -4,6 +4,14 @@ Mobile App </h1>
 
 > This Project is based on [Expo Starter Template](https://github.com/Tulpar-Yazilim/expo-starter-template)
 
+## 📱 The app
+
+<!-- AI tools read this first. Replace the three placeholders. -->
+
+- **What it does, and for whom:** TODO
+- **API:** TODO (link to its documentation; the base URL is `API_URL` in the environment files)
+- **Main screens:** TODO
+
 ## Requirements
 
 - [React Native dev environment](https://reactnative.dev/docs/environment-setup)
@@ -42,6 +50,20 @@ To build your app locally you can run any of the build scripts with --local.
 `pnpm build:development:ios --local`
 
 The app starts against a demo API, sign in with `emilys` / `emilyspass`. Set your own `API_URL` in `.env.development`.
+
+## 🤖 Working with AI
+
+[AGENTS.md](/AGENTS.md) holds the rules. Fill in "The app" above first.
+
+Run `pnpm setup:ai` once after cloning. It installs the Claude Code plugins of this project: Superpowers (design, plan, test first), Frontend Design and Expo. The command that created the project already did this on the first computer.
+
+Then describe what you want in plain words; `AGENTS.md` says which skill fits which work. You can also call one yourself:
+
+- `/new-feature` adds a feature the way `src/features/feed` is built.
+- `/check-on-device` tries a change on a simulator or emulator. It needs [Maestro](https://maestro.mobile.dev/): `pnpm install-maestro`.
+- `/mcp` signs in to Expo, for its documentation and your EAS builds. This is optional.
+
+Claude can't read the environment files and signing keys that Git ignores, and can't skip the Git hooks. This stops mistakes; it isn't a security boundary.
 
 ## ☁️ Before the first build
 
